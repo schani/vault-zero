@@ -17,7 +17,6 @@ static void video(const void *data,unsigned w,unsigned h,size_t pitch){
       assert(!memcmp(pic,pic+(top-1)*pitch,w*4));
       for(int y=0;y<18;y++){
         const unsigned char *row=pic+(top+y*lines)*pitch;
-        assert(!memcmp(row+pitch,row+4*pitch,w*4));
         assert(!memcmp(row+2*pitch,row+5*pitch,w*4));
       }
       checked++;

@@ -18,7 +18,9 @@ const palettes=(ntsc)=> {
   [[0,0,0x81,0x42,0x7e,0xdb,0xff,0xe7,0xc3,0xdb,0x7e,0x3c,0xa5,0x81,0x24,0,0,0],
    [0,0,a+8,14,a+6,a+10,a+12,14,r+10,14,a+8,o+4,14,b+12,b+8,0,0,0]],
   [[0x42,0x66,0x7e,0x66,0x3c,0xff,0xbd,0xff,0xbd,0xad,0xdb,0x7e,0x24,0x66,0x66,0x66,0x66,0xe7],
-   [14,8,m+10,14,m+8,v+12,m+6,14,a+8,r+12,m+8,8,4,v+12,m+8,6,14,8]]
+   [14,8,m+10,14,m+8,v+12,m+6,14,a+8,r+12,m+8,8,4,v+12,m+8,6,14,8]],
+  [[24,60,126,102,60,129,90,60,255,126,219,24,60,102,102,66,195,195],
+   [14,r+8,r+12,14,r+6,o+10,a+10,14,14,a+12,o+10,r+10,10,12,8,6,r+6,14]]
  ];
  const sprites=[];
  for(const [mask,col] of actors)for(const h of [18,14,10,7]){
@@ -31,6 +33,7 @@ const palettes=(ntsc)=> {
    sprites.push(p);
  }
  sprites.push([Array(20).fill(0),Array(20).fill(0)]);
+ const plasma=[o+10,a+12,14,o+10,r+8];
  const guns=[];
  for(const light of [14,g+10]){
    // Two walking heights, ignition, muzzle rise and recovery.
@@ -43,20 +46,19 @@ const palettes=(ntsc)=> {
        p[0].push(bits[j]||(flash&&[0x24,0x5a,0x3c,0x18][j+4])||0);
        p[1].push(metal[j]||(flash&&[o+8,a+12,14,a+12][j+4])||0);
      }
+     // Missile 0 uses the idle gun's spare color rows for the incoming round.
+     for(let y=9;y<=13;y++)p[1][y]||=plasma[y-9];
      guns.push(p);
    }
  }
- const walls=[];
- const teal=ntsc?176:112;
- // Each pair gives the two possible paint indices in parity order.
- for(let floor=0;floor<4;floor++)for(let pair=0;pair<4;pair++){
-   const paint=floor===1?[b,teal,a,r,r]:[b,teal,g,a,r];
-   walls.push([paint[pair+(pair&1)],paint[pair+1-(pair&1)]]);
- }
- // With two actors, M0 supplies the raised tip above P0's four barrel rows.
- const extras=[false,true].flatMap(kick=>[0,1,2,3,5,6,7,8,9].map(id=>sprites[id*4+2].map((a,i)=>{
-   const barrel=guns[1][i].slice(kick?15:14);
-   return a.slice(1,15).concat([i?14:0],barrel.slice(0,5));
+ const walls=[b,ntsc?176:112,g,a,r];
+ // Row 12 is clear for repositioning P0 from the second actor to the gun.
+ const extras=[false,true].flatMap(kick=>[0,1,2,3,5,6,7,8,9,12].map(id=>sprites[id*4+2].map((a,i)=>{
+   const barrel=guns[1][i].slice(14,20);
+   if(!kick)barrel.unshift(i?14:0);
+   const row=a.slice(2,15).concat([0],barrel.slice(0,6));
+   if(i)row.splice(9,5,...plasma);
+   return row;
  })));
  // Crop to the 18 projected rows. One trailing byte is read during blanking.
  for(const [shape,ink] of [...sprites,...guns,...extras]){

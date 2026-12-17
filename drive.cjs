@@ -1,7 +1,7 @@
 const {decks,items,point}=require('./maps.cjs');
 const {abs,floor,round,atan2,PI,hypot}=Math;
 let pathTime=0,prev=-1,task=0,first=true;
-const route=['012KX3E','012K3E','012K3E','012K3E'];
+const route=process.argv.includes('shortcut')?['01K3E','01K3E','01K3E','01K3E']:['01X2K3E','01K23E','01K23E','01K23E'];
 const wrap=x=>((128+x)&255)-128;
 function navigate(f,peek,ntsc){
  const read=i=>peek(i),d=read(226),mode=read(234),alive=read(228);
@@ -17,7 +17,7 @@ function navigate(f,peek,ntsc){
    console.log('cleared',goal,info().join(' '));
    task++;pathTime=0;goal=route[d][task];
  }
- if(pathTime++>800)throw Error('stuck '+goal+' '+info().join(' '));
+ if(pathTime++>1100)throw Error('stuck '+goal+' '+info().join(' '));
  const turn=delta=>delta>0?8:4;
  const [u,v]=point(d,goal);
  const cell=(x>>4)+16*(y>>4&7),map=decks[d].join(''),dest=map.indexOf(goal);
@@ -26,8 +26,7 @@ function navigate(f,peek,ntsc){
  const distance=hypot(u-x,v-y);
  const ahead=inSight&&((at===target&&distance<28)||hypot(...point(d,items[target]).map((z,i)=>z-(i?y:x)))<21);
  if(d===0&&task===0&&first){
-   if(pathTime<(ntsc?45:37))return 1;
-   if(pathTime<(ntsc?69:57))return 0;
+   if(pathTime<(ntsc?112:94))return 0;
    first=false;
  }
  if(ahead){

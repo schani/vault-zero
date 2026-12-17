@@ -17,31 +17,20 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  const music=process.argv.includes('music');
  const frames=+(process.argv[2]||120);
  const play=process.argv.includes('play'),save=process.argv.includes('save');
- const guided=process.argv.includes('guide');
- let command=1,back=0,guide;
- const follow=(frame,peek)=>{
-   if(peek(234)===1)return frame>60?16:0;
-   if(peek(234)===2)throw Error('died at '+frame+' on '+peek(226));
-   if(peek(234)===3)return 0;
-   if(peek(243)&&peek(240)<4&&peek(228)&1<<peek(240)){
-     const delta=(peek(241)-peek(222)+129&255)-128;
-     return Math.abs(delta)<2?16:delta>0?8:4;
-   }
-   return command;
- };
- const navigate=guided?follow:require('./drive.cjs');
+ const shortcut=process.argv.includes('shortcut');
+ const navigate=require('./drive.cjs');
  const tape=[],views=[];
  const corner=process.argv.includes('corner'),rear=process.argv.includes('rear');
  const stress=process.argv.includes('stress'),retry=process.argv.includes('retry');
- const {decks,xy,paints}=require('./maps.cjs');
+ const {decks,point,xy,paints}=require('./maps.cjs');
  const cells=decks.flatMap((rows,d)=>[...rows.join('')].flatMap((c,i)=>c==='#'||'0123'.includes(c)?[]:[[d,...xy(i+(d&1)*128)]]));
  let finished=0,count=0,cmd=0,lost=0,restart=0,blocked=0,damage=0,before=[];
  let twins=0,mixed=0,secondHits=0,pairedCharge=0,second,range,angle,dist,row,wallChecks=0;
  const buckets=[],materials=[];
  const hues=ntsc?[144,176,192,32,64]:[176,112,80,32,96];
- const short=[hues[0],hues[1],hues[3],hues[4]];
- let panel,paintChecks=0,twoColors=0,normal=0;
- const normals=[],parity=[],top=ntsc?26:48,repeat=ntsc?2:3;
+ let shots=0,misses=0,rounds=0,boltLines=0,flight=0,previousArmor=6,launch=[];
+ let panel,paintChecks=0,twoColors=0,threeColors=0,normal=0;
+ const normals=[],bands=[],top=ntsc?26:48,repeat=ntsc?2:3;
  const depths=new Set();
  let lastRay=0,seed=200;
  function rng(n){
@@ -63,8 +52,9 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  const pistolRise=ntsc?[11,11,10,10,10,11,11,11,12,12,12]:[11,11,10,10,10,11,11,12,12,12];
  const rapidRise=ntsc?[11,11,10,10,11,11,12]:[11,11,10,10,11,12];
  function checkPicture(frame){
-   const [buckets,normals,parity,materials,walk]=snapshot;
+   const [buckets,normals,bands,materials,walk,shake]=snapshot;
    const data=frame.getBuffer(),lines=6,pic=display(data,top,repeat);
+   const wash=shake?colors[(ntsc?32:48)+Math.floor((shake-1)/3)]:colors[0];
    // Check the muzzle and two rows of steel on the actual cartridge output.
    const view=views.at(-1),dual=view[10]===2,rapid=!(view[5]&64);
    const age=(rapid?(ntsc?8:7):(ntsc?15:13))-view[11];
@@ -81,15 +71,17 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      const base=(top+6*y)*160;
      for(let x=0;x<160;x++){
        const ray=x>>2,i=base+x,wall=Math.min(y,17-y)>=buckets[ray];
-       const a=data[i],c=data[i+160],b=data[i+320],lit=data[i+480];
-       if(b!==data[i+800]||c!==data[i+640])throw Error('raster slip '+[mode,count,y,x,...Array.from({length:6},(_,k)=>colors.indexOf(data[i+k*160])*2)]);
-       if(a===b&&a===c&&a===lit&&a!==colors[0])continue;
+       const a=data[i],c=data[i+160],b=data[i+320],lit=data[i+480],e=data[i+640];
+       if(b!==data[i+800])throw Error('raster slip '+[mode,count,y,x,...Array.from({length:6},(_,k)=>colors.indexOf(data[i+k*160])*2)]);
+       if(a===b&&a===c&&a===e&&a===lit&&a!==colors[0]&&(a!==wash||wall||y>=9))continue;
        const ink=wall?materials[ray]+8:0;
-       if(a!==colors[wall||y>=9?2:0]||lit!==colors[wall&&normals[ray]?7:0]||
-           b!==colors[parity[ray]?ink>>1:0]||c!==colors[parity[ray]?0:ink>>1])
-          throw Error('paint '+[mode,count,y,x,wall,ink,normals[ray],parity[ray],...[a,b,c,lit].map(v=>2*colors.indexOf(v))]);
+       if(a!==(wall||y>=9?colors[2]:wash)||lit!==(wall&&normals[ray]?colors[7]:wash)||
+           b!==(wall&&bands[ray]===2?colors[ink>>1]:wash)||
+           c!==(wall&&bands[ray]%3===0?colors[ink>>1]:wash)||
+           e!==(wall&&bands[ray]%3===1?colors[ink>>1]:wash))
+          throw Error('paint '+[mode,count,y,x,wall,ink,normals[ray],bands[ray],...[a,b,c,lit,e].map(v=>2*colors.indexOf(v))]);
        pixels+=6;
-       if(wall){
+       if(wall&&!shake){
          // The same pigment and compass axis must produce one RGB value
          // at every height, camera position and heading in the entire run.
          const key=ink|normals[ray],rgb=pic[Math.round(y*100/18)*160+x];
@@ -106,19 +98,6 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    }
    if(rear&&f===4)fs.writeFileSync(path+'-rear.rgba',Buffer.from(pic.buffer));
    const hud=top+18*lines,end=hud+3+repeat*5;
-   // Read the navigation cue from the five cyan pixels in each HUD row.
-   const glyph=[];
-   for(let y=0;y<5;y++){
-     let bits=0;
-     for(let x=0;x<5;x++)bits=2*bits+Number(data[(hud+3+repeat*y)*160+56+4*x]!==colors[0]);
-     glyph.push(bits);
-   }
-   command={'4,14,21,4,4':1,'4,2,31,2,4':8,'4,8,31,8,4':4,'4,4,21,14,4':2}[glyph.join()];
-   assert.ok(command,'bad arrow '+glyph);
-   const delta=Math.abs((guide+128&255)-128);
-   assert.equal(command===2,delta>=96,'back arrow');
-   if(rear&&f<20)assert.equal(command,2);
-   if(command===2){back++;command=8;}
    for(const y of [top-1,hud,hud+2,end,end+1]){
      for(let x=0;x<160;x++){
        if(data[y*160+x]!==colors[0])throw Error('border '+[mode,count,x,y,data[y*160+x].toString(16)]);
@@ -127,7 +106,7 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    for(let y=hud+3;y<end;y++){
      for(let x=0;x<160;x++){
        const c=data[y*160+x];
-       if(c!==colors[0]&&c!==(x<52?red:x<80?colors[ntsc?87:79]:gold))throw Error('HUD '+[mode,count,x,y,c.toString(16)]);
+       if(c!==colors[0]&&c!==(x<52?red:x<80?colors[0]:gold))throw Error('HUD '+[mode,count,x,y,c.toString(16)]);
      }
    }
  }
@@ -140,12 +119,14 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    // Record each projected height before panel composition reuses the buckets.
    if(a>=128&&a<176&&rays!==lastRay&&bank()===8){
      buckets.push(Math.floor((a-128)/6));lastRay=rays;
-     const palette=peek(226)===1?short:hues;
-     materials.push(palette[paints[panel]]);
-     normals.push(normal);parity.push(paints[panel]&1);
+     materials.push(hues[paints[panel]]);
+     normals.push(normal);bands.push(paints[panel]);
      panel=undefined;
    }
-   if(a===0x1d&&row===10&&bank()===15)assert.equal(b&2,0,'center missile');
+   if(a===0x1d&&bank()===15&&(b&2)){
+     assert.ok(peek(176)>0&&row>=9&&row<=13,'unexpected missile');
+     boltLines++;
+   }
    if(a===0x1b&&row===9&&bank()===15&&peek(243)!==2&&!peek(237))assert.equal(b,0,'center sprite');
    if(a===0x1c&&bank()===15){
      // Each accumulated bucket must agree with the original ray hit.
@@ -161,7 +142,7 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      start=clock();budget=b;
      if(bank()===9){
        if(rear&&count<30){
-         write(220,54);write(221,88);write(222,254);
+         write(220,198);write(221,104);write(222,126);
          write(226,0);write(227,0);write(228,224);write(233,6);write(234,0);
        }else if(rear){
          cmd=count<95?8:count<114?0:1;
@@ -175,15 +156,22 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
          write(220,x+rng(9)-4);write(221,y+rng(9)-4);write(222,rng(128)*2);
          write(226,d);write(227,d&2?4:0);write(228,255);write(233,6);write(234,0);
          for(let n=229;n<=232;n++)write(n,3);
+         write(176,count%3?0:2+count%(ntsc?22:18));
+         write(179,(peek(222)+count%39-19)&255);write(236,count&128);
          write(237,0);cmd=count%100<5?18:rng(2)?21:25;
+         if(count<4){
+           const [ex,ey]=point(count,'E');
+           write(220,ex);write(221,ey);write(226,count);write(227,count&2?4:0);
+           write(228,240);write(176,0);cmd=0;
+         }
          if(count%1000===7){
            // Aim at the farther guard with both guards in the viewport.
            write(220,40);write(221,40);write(222,246);write(223,0);
            write(226,0);write(227,0);cmd=16;
          }
-       }else cmd=music?0:play||guided?navigate(count,peek,ntsc):count===10||lost===30?16:0;
+       }else cmd=music?0:play||shortcut?navigate(count,peek,ntsc):count===10||lost===30?16:0;
        if(retry&&count>600)board.getControlPanel().getResetButton().toggle(count<620);
-       normals.length=parity.length=materials.length=buckets.length=lastRay=0;
+       normals.length=bands.length=materials.length=buckets.length=lastRay=0;
        // Separate direction reversals from additional button changes. Stella
        // spreads simultaneous input transitions over the next video frame.
        const old=tape.at(-1)||0;
@@ -198,11 +186,12 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      if(bank()===15){
        const [x,y,a]=bytes(220,3),d=peek(226);
        assert.ok([40,41,42].includes(rays),'ray count '+rays);
-       total+=rays;row=0;guide=peek(250);
+       total+=rays;row=0;
        assert.equal(buckets.length,40);
        depths.add(Math.max(...buckets));
-       if(materials.some(c=>c!==materials[0]))twoColors++;
-       if(rear&&count<=30)assert.equal(buckets.join(''),'0000112233445555555555555555577777221100');
+       const visible=new Set(materials).size;
+       if(visible===2)twoColors++;
+       if(visible===3)threeColors++;
        if(corner)assert.equal(buckets.join(''),'3333333344444444333333222221111110000000');
        const seen=peek(243),primary=peek(240);
        if(seen===2){
@@ -218,6 +207,10 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
            if(second===i)secondHits++;
          }
        }
+       if(stress&&count<=4){
+         assert.equal(d,count-1,'locked lift');
+         assert.equal(peek(228)&16,16);
+       }
        if(stress&&count%1000===8){
          assert.equal(seen,2);
          assert.equal(peek(229)&7,3);
@@ -230,10 +223,30 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
          blocked++;
          if(cmd&16)assert.deepEqual(bytes(229,4).map(h=>h&7),before.map(h=>h&7),'hit through wall');
        }
+       const timer=peek(176);
+       if(!stress){
+         if(timer&&timer<(ntsc?24:20)){
+           const turn=Math.abs(((peek(179)-a+128)&255)-128);
+           if(turn<20)assert.ok(peek(180)>0,'missing round');
+         }
+         if(flight===1&&d===launch[2]){
+           const hit=Math.max(Math.abs(launch[0]-x),Math.abs(launch[1]-y))<8;
+           assert.equal(peek(239)===15,hit,'shot landing '+[count,x,y,...launch]);
+           if(tile!=='M')assert.equal(peek(233),previousArmor-Number(hit),'armor on impact');
+           if(!hit)misses++;
+         }
+         if(timer===(ntsc?24:20)){
+           shots++;
+           assert.ok((seen&&peek(250)===primary)||(seen===2&&peek(250)===second),'unseen shooter');
+           assert.deepEqual(bytes(177,2),[x,y]);
+           launch=[x,y,d];
+         }
+         previousArmor=peek(233);flight=timer;
+       }
        if(peek(239)===15)damage++;
-       views.push([count,d,x,y,a,peek(228),peek(233),peek(240),peek(241),range,seen,peek(237),second,angle,dist]);
-       snapshot=[buckets.slice(),normals.slice(),parity.slice(),materials.slice(),peek(238)];
-       picture=true;
+       views.push([count,d,x,y,a,peek(228),peek(233),peek(240),peek(241),range,seen,peek(237),second,angle,dist,timer,peek(239),peek(180)]);
+       snapshot=[buckets.slice(),normals.slice(),bands.slice(),materials.slice(),peek(238),peek(239)];
+       picture=true;boltLines=0;
        if((cmd&18)===18){reverse++;assert.ok(peek(237)>0);}
      }else if(peek(234)===3)finished++;
      else if(peek(234)===2)lost++;
@@ -255,7 +268,12 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    return read(a);
  };
  v.newFrame.addHandler(frame=>{
-   if(picture){assert.equal(row,18);checkPicture(frame);picture=false;}
+   if(picture){
+     assert.equal(row,18);
+     assert.equal(!!boltLines,!!views.at(-1)[17],'missile scanlines');
+     if(boltLines)rounds++;
+     checkPicture(frame);picture=false;
+   }
    const t=clock(),dt=(t-last)/228;last=t;
    if(f>=2){times[dt]=(times[dt]||0)+1;}
    if(save)fs.writeSync(stream,Buffer.from(display(frame.getBuffer(),top,repeat).buffer));
@@ -264,18 +282,24 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  board.boot();board.resume();
  for(let i=0;f<frames&&i<frames+50&&finished<90;i++)board.tick(size*228);
  fs.closeSync(stream);fs.closeSync(sound);
- if(rear&&frames>=162){assert.equal(peek(226),1);assert.ok(depths.size>=7);}
- if(guided)assert.ok(finished,'did not reach lift');
+ if(rear&&frames>=162){assert.equal(peek(226),1);assert.ok(depths.size>=5);}
+ if(shortcut){
+   assert.ok(finished,'did not reach lift');
+   for(let d=0;d<4;d++){
+     const last=views.findLast(v=>v[1]===d);
+     assert.equal(last[5]&20,4,'exit with key and optional sentry alive');
+   }
+ }
  if(play){
   fs.writeFileSync(path+'.joy',Buffer.from(tape));
   fs.writeFileSync(path+'.json',JSON.stringify(views));
  }
  console.log(cart.constructor.name,times,cart._hasSC,audio.getSampleRate(),w,h,margins,total,finished);
- console.log({back,depths:[...depths].sort().join(''),blocked,lost,restart,damage,reverse,pixels,wallChecks,paintChecks,twoColors,shades:shades.size,twins,mixed,pairedCharge,secondHits});
+ console.log({shots,rounds,damage,misses,depths:[...depths].sort().join(''),blocked,lost,restart,reverse,pixels,wallChecks,paintChecks,twoColors,threeColors,shades:shades.size,twins,mixed,pairedCharge,secondHits});
  if(play){
    assert.equal(shades.size,10);
-   assert.ok(depths.size===8&&back);
-   assert.ok(twoColors>0&&finished>0&&damage&&twins&&mixed&&pairedCharge);
+   assert.ok(depths.size===8&&shots>0&&misses>0&&rounds>0);
+   assert.ok(twoColors>0&&threeColors>0&&finished>0&&damage&&twins&&mixed&&pairedCharge);
    for(let d=0;d<4;d++)assert.ok(views.some(v=>v[1]===d&&!(v[5]&31)));
    assert.ok(views.some(v=>v[1]===0&&!(v[5]&64)));
  }

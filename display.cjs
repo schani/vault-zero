@@ -14,9 +14,13 @@ function display(raw,top=26,repeat=2) {
        out[y*160+x]=raw[i+x];
        continue;
      }
+     // Blue/gold and teal/red each use one line. Give the active
+     // sample the same weight as the two green lines.
+     const first=raw[i+x+160],last=raw[i+x+640];
+     const paint=first===raw[i+x+320]?last:first;
      let r=0,g=0,b=0;
      for(let j=i+x;j<i+x+960;j+=160){
-       const c=raw[j];
+       const c=j===i+x+160||j===i+x+640?paint:raw[j];
        r+=(c&255)**2;g+=(c>>8&255)**2;b+=(c>>16&255)**2;
      }
      // Fixed contrast and saturation for the interleaved color signal.
