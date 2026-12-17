@@ -33,17 +33,15 @@ const palettes=(ntsc)=> {
  sprites.push([Array(20).fill(0),Array(20).fill(0)]);
  const guns=[];
  for(const light of [14,g+10]){
-   for(let k=0;k<4;k++){
+   // Two walking heights, ignition, muzzle rise and recovery.
+   for(const [shift,flash] of [[13,false],[14,false],[12,true],[11,false],[12,false]]){
      const bits=[24,60,60,102,126,126,255,255,255,255];
      const metal=[light,8,2,light,6,4,2,8,4,2];
-     const flame=k===2;
-     const aim=flame?[0x18,0x5a,0x7e,0xff,0x7e,0x3c,0x18]:[0x18];
-     const marks=flame?[o+8,a+12,14,14,a+12,o+8,r+10]:[light];
-     const p=[[],[]], shift=[13,14,14,15][k];
+     const p=[[],[]];
      for(let y=0;y<20;y++){
-       const j=y-(flame?7:10);
-       p[0].push(aim[j]||bits[y-shift]||0);
-       p[1].push(marks[j]||metal[y-shift]||0);
+       const j=y-shift;
+       p[0].push(bits[j]||(flash&&[0x24,0x5a,0x3c,0x18][j+4])||0);
+       p[1].push(metal[j]||(flash&&[o+8,a+12,14,a+12][j+4])||0);
      }
      guns.push(p);
    }
@@ -55,12 +53,11 @@ const palettes=(ntsc)=> {
    const paint=floor===1?[b,teal,a,r,r]:[b,teal,g,a,r];
    walls.push([paint[pair+(pair&1)],paint[pair+1-(pair&1)]]);
  }
- // P0 draws a second actor through row 13, then the barrel at row 15.
- const extras=[0,1,2,3,5,6,7,8,9].map(id=>sprites[id*4+2].map((a,i)=>{
-   const row=a.slice(1,15).concat([0],guns[3][i].slice(15));
-   if(i){row[10]=14;row[14]=14;}
-   return row;
- }));
+ // With two actors, M0 supplies the raised tip above P0's four barrel rows.
+ const extras=[false,true].flatMap(kick=>[0,1,2,3,5,6,7,8,9].map(id=>sprites[id*4+2].map((a,i)=>{
+   const barrel=guns[1][i].slice(kick?15:14);
+   return a.slice(1,15).concat([i?14:0],barrel.slice(0,5));
+ })));
  // Crop to the 18 projected rows. One trailing byte is read during blanking.
  for(const [shape,ink] of [...sprites,...guns,...extras]){
    for(const data of [shape,ink]){data.shift();data.push(0);}

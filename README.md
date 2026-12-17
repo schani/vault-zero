@@ -15,7 +15,7 @@ Open **Play.html** offline or load the matching **VaultZero-NTSC.bin** or **Vaul
 | Pause | — | P or Esc |
 | Title | Console Reset | Reset |
 
-Hold Fire for automatic shots. Center the sight on a sentry. A glowing chest and rising tone warn of incoming fire. Break sight or fire first. Red bars show health. Gold ticks count live guards. The rightmost number is the floor.
+Hold Fire for automatic shots. Line up the barrel with a sentry. Each shot lifts the barrel while your aim stays fixed. A glowing chest and rising tone warn of incoming fire. Break sight or fire first. Red bars show health. Gold ticks count live guards. The rightmost number is the floor.
 
 Walk over the gold key or the medkit to collect it. A thin wall hides a rapid-fire upgrade on each floor. Both the upgrade and your health reset at the next lift.
 
@@ -33,9 +33,9 @@ The build checks that at most two adjacent paints can share a view. The console 
 
 The HUD uses a shortest-path table for each required objective. The console aims toward the next tile from the player's position within the current tile. A separate test player reads the rendered arrow for movement and uses sentry bearings in combat.
 
-Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the second at a fixed size, then returns to the gun on row 14. Missile 0 supplies the sight and muzzle flash during the split. With one actor, player 0 draws the full weapon animation.
+Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the second at a fixed size, then returns to the gun on row 14. Missile 0 draws the raised muzzle and flash during the split. With one actor, player 0 draws the full weapon animation.
 
-The console checks up to two candidates from a per-cell list. A sight ray to each center gates drawing, attacks and hits. Both guards can charge independently. A shot hits the nearer guard if both overlap the sight. Sprites can overlap walls at their edges because visibility uses the center.
+The console checks up to two candidates from a per-cell list. A sight ray to each center gates drawing, attacks and hits. Both guards can charge independently. A shot hits the nearer guard if both are in the line of fire. Sprites can overlap walls at their edges because visibility uses the center.
 
 The 64 KiB EF ROM uses no cartridge RAM or coprocessor. It uses 128 bytes of console RAM. The game is designed for a stock Atari 2600. Physical hardware remains untested.
 
@@ -52,7 +52,7 @@ npm run capture
 
 **npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges and records the NTSC inputs needed for the offline page.
 
-**verify.cjs** checks coverage against each ray's depth, then checks the six scanlines at each unobscured pixel against the map lookup and hit axis. It requires one RGB value per paint and axis throughout each run. Tests also cover timing, borders, HUD colors, occlusion, paired attacks, shot selection, retries and progression. **Corner.png** and **Turn.png** compare fixed camera poses. **Turn.mp4** shows the turn toward the lift.
+**verify.cjs** checks coverage against each ray's depth, then checks the six scanlines at each unobscured pixel against the map lookup and hit axis. It requires one RGB value per paint and axis throughout each run. Tests also cover muzzle position, timing, borders, HUD colors, occlusion, paired attacks, shot selection, retries and progression. **Corner.png** and **Turn.png** compare fixed camera poses. **Turn.mp4** shows the turn toward the lift.
 
 **drive.cjs** plays through the joystick. The corner, rear and stress tests inject camera and game state. Both campaigns finished in 6502.ts 1.1.4 and replayed through Stella 8.0_pre's libretro core with four health bars left.
 
@@ -65,8 +65,8 @@ npm run capture
 | Frames with two sentries | 74 | 67 |
 | Frames with a sentry and another object | 242 | 213 |
 | Wall coverage checks in full run | 2,885,040 | 2,491,920 |
-| Raw background samples checked | 64,857,516 | 56,034,138 |
-| Wall RGB checks in full run | 7,208,487 | 6,266,626 |
+| Raw background samples checked | 64,924,524 | 56,091,654 |
+| Wall RGB checks in full run | 7,233,461 | 6,288,667 |
 | Distinct wall shades | 10 | 10 |
 | Frames showing the down arrow | 35 | 30 |
 | Frames showing two paint colors | 1,502 | 1,275 |

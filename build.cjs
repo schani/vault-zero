@@ -25,7 +25,7 @@ Other = $d7
 Bearing = $d8
 Distance = $d9
 Wound = $f7
-AimTable = $eb
+Flash = $eb
 FX = $c8
 FY = $ca
 Cell = $cc
@@ -1090,8 +1090,11 @@ Pitch
 Volume`+dat([0,1,2,3,4,6,8,10])+tab(24,i=>1+floor(i%6*.8))+tab(17,i=>min(1+floor(i/2),9))+tab(16,i=>min(1+floor(i/2),8))+
 org(0xf300)+'Width'+tab(130,i=>i<100?6:i<112?5:i<124?3:2)+'Span'+tab(130,i=>i<100?12:i<112?10:i<124?6:4)+org(0xf500)+pattern);
 
+// Indexed by remaining cooldown. 1 follows the walk cycle, 0 holds steady.
+const recoil=ntsc?[1,1,1,1,1,0,0,0,4,4,4,3,3,3,2,2]:[1,1,1,1,0,0,0,4,4,3,3,3,2,2];
+const rapid=ntsc?[1,1,0,4,4,3,3,2,2]:[1,1,0,4,3,3,2,2];
 const {sprites,guns,walls,extras}=require('./art.cjs')(ntsc);
-let packet=0xf400,graphics='';
+let packet=0xf300,graphics='';
 const stored=new Map();
 function pack(list){
  const tbl=list[0].map(()=>[]);
@@ -1246,7 +1249,9 @@ ShapeReady
 `+ptr('Shape','Foe')+`
     lda Onscreen
     cmp #2
-    bne Solo
+    beq Split
+    jmp Solo
+Split
     lda #0
     sta $28
     lda #13
@@ -1256,6 +1261,10 @@ ShapeReady
     lda #74
     ldx #2
     jsr Pos
+; Use the cycles before the next positioning strobe. Keep the pose in Y.
+    jsr Kick
+    lda FlashLo,y
+    sta Flash
     lda Bearing
     sec
     sbc Theta
@@ -1285,8 +1294,8 @@ SetExtra
     bne SetArt
 CheckWarn
     lda HP,x
-    ldy Level
-    cmp Warn,y
+    ldx Level
+    cmp Warn,x
     bcc Patrol
     ldx #2
     bne SetArt
@@ -1306,6 +1315,10 @@ Prize
     bne SetArt
     inx
 SetArt
+    txa
+    clc
+    adc ExtraOffset,y
+    tax
 `+ptr('ExtraShape','Gun')+ptr('ExtraInk','Steel')+`    jmp Illuminate
 Solo
     lda #2
@@ -1317,33 +1330,22 @@ Solo
     lda #60
     ldx #0
     jsr Pos
+    lda #$a0
+    sta Flash
+    jsr Kick
+    cmp #1
+    bne Pose
     lda Walk
     lsr
     lsr
     lsr
     and #1
+Pose
     tax
-    lda Heat
-    beq Normal
-    ldy #0
-    lda Alive
-    and #64
-    beq Rapid
-    iny
-Rapid
-    lda Heat
-    cmp Muzzle,y
-    bcc Normal
-    ldx #2
-    cmp Bang,y
-    bcs Normal
-    inx
-Normal
-    lda Alive
-    and #64
-    bne Regular
-    txa
-    ora #4
+    bit Alive
+    bvs Regular
+    clc
+    adc #5
     tax
 Regular
 `+ptr('Barrel','Gun')+ptr('Metal','Steel')+`
@@ -1383,27 +1385,23 @@ Colors
     lda Deltas+${i}
 `+lines(6,j=>`    eor Deltas+${i+(j+1)*6}
     sta Deltas+${i+(j+1)*6}`))+`
-    ldx #0
-    lda Heat
-    cmp #11
-    bcs Flare
-    lda Alive
-    and #64
-    bne NoFlare
-    lda Heat
-    cmp #5
-    bcc NoFlare
-Flare
-    inx
-NoFlare
-    lda SightLo,x
-    sta AimTable
-    lda #$f3
-    sta AimTable+1
+    lda #$f2
+    sta Flash+1
     lda #1
     sta $25
     jmp ToRaster
 `+poscode+`
+Kick
+    ldy Heat
+    bit Alive
+    bvs Pistol
+    lda RapidKick,y
+    tay
+    rts
+Pistol
+    lda PistolKick,y
+    tay
+    rts
 Warn`+dat(threshold.map(n=>round(n/4)*8-40))+`
 Variant
     .byte 0,40,0,44
@@ -1415,9 +1413,11 @@ Maximum
     .byte 123,123,139,147
 Item
     .byte 0,0,0,0,20,24,28,32
-SightLo
-    .byte $c0,$e0
-Muzzle`+dat(ntsc?[4,11]:[3,9])+'Bang'+dat(ntsc?[7,14]:[6,12])+
+FlashLo
+    .byte $a0,$a0,$c0,$e0,$a0
+ExtraOffset
+    .byte 0,0,9,9,0
+PistolKick`+dat(recoil)+'RapidKick'+dat(rapid.concat(Array(16-rapid.length).fill(0)))+
 addr+'PaintA'+dat(walls.map(a=>a[0]))+'PaintB'+dat(walls.map(a=>a[1]))+
  org(0xf700)+'PairIndex'+dat(offsets)+'Facing'+tab(256,octant)+'PairNumber'+dat(groups));
 
@@ -1458,7 +1458,7 @@ Latch
 Colors
     lda (Tint),y
     sta $07
-`+ink('#4')+plane('',2)+`    lda (AimTable),y
+`+ink('#4')+plane('',2)+`    lda (Flash),y
     sta $1d
 `+plane('',3)+plane('',4)+plane('',5)+
 '    ldx Offset,y\n'+
@@ -1499,7 +1499,7 @@ Last
     nop
 `+paint('Cache',3)+paint('Cache',4)+paint('Cache',5)+`
     jmp ToHUD
-Offset`+tab(19,y=>6*max(0,min(7,y,17-y)))+'Floor'+tab(19,y=>6*min(7,y))+org(0xf3c0)+tab(20,i=>i===9?2:0)+org(0xf3e0)+tab(20,i=>i>=9&&i<=13?2:0)+org(0xf400)+graphics);
+Offset`+tab(19,y=>6*max(0,min(7,y,17-y)))+'Floor'+tab(19,y=>6*min(7,y))+org(0xf2a0)+tab(20,()=>0)+org(0xf2c0)+tab(20,i=>i===12||i===13?2:0)+org(0xf2e0)+tab(20,i=>i===13?2:0)+org(0xf300)+graphics);
 
 // HUD. Health cells, remaining sentries, key possession, deck number.
 const pf=(str)=>[...str].reduce((a,c,i)=>{

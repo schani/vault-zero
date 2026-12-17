@@ -1,7 +1,7 @@
 NTSC
-6c4a927792455ecf2e2390b84521b966ed281da795c4711fe37a3c9660ac65bc  VaultZero-NTSC.bin
+55f946bfe3c72516548ec05c068d3edb974428e51a7b6e8752ec26e6aab266c7  VaultZero-NTSC.bin
 play
-CartridgeEF { '262': 4168 } false 31440 160 212 [ 436, 434 ] 162578 90
+CartridgeEF { '262': 4168 } false 31440 160 212 [ 436, 453 ] 162578 90
 {
   back: 35,
   depths: '01234567',
@@ -10,9 +10,9 @@ CartridgeEF { '262': 4168 } false 31440 160 212 [ 436, 434 ] 162578 90
   restart: 0,
   damage: 11,
   reverse: 0,
-  pixels: 64857516,
+  pixels: 64924524,
   wallChecks: 2885040,
-  paintChecks: 7208487,
+  paintChecks: 7233461,
   twoColors: 1502,
   shades: 10,
   twins: 74,
@@ -21,7 +21,7 @@ CartridgeEF { '262': 4168 } false 31440 160 212 [ 436, 434 ] 162578 90
   secondHits: 0
 }
 guide
-CartridgeEF { '262': 4308 } false 31440 160 212 [ 663, 505 ] 168264 90
+CartridgeEF { '262': 4308 } false 31440 160 212 [ 663, 529 ] 168264 90
 {
   back: 0,
   depths: '01234567',
@@ -30,9 +30,9 @@ CartridgeEF { '262': 4308 } false 31440 160 212 [ 663, 505 ] 168264 90
   restart: 0,
   damage: 4,
   reverse: 0,
-  pixels: 68082348,
+  pixels: 68163324,
   wallChecks: 2995200,
-  paintChecks: 7522080,
+  paintChecks: 7552616,
   twoColors: 1484,
   shades: 10,
   twins: 19,
@@ -41,7 +41,7 @@ CartridgeEF { '262': 4308 } false 31440 160 212 [ 663, 505 ] 168264 90
   secondHits: 0
 }
 corner
-CartridgeEF { '262': 10 } false 31440 160 212 [ 1656, 1341 ] 520 0
+CartridgeEF { '262': 10 } false 31440 160 212 [ 1656, 1365 ] 520 0
 {
   back: 12,
   depths: '4',
@@ -50,9 +50,9 @@ CartridgeEF { '262': 10 } false 31440 160 212 [ 1656, 1341 ] 520 0
   restart: 0,
   damage: 0,
   reverse: 0,
-  pixels: 199296,
+  pixels: 199872,
   wallChecks: 9240,
-  paintChecks: 25296,
+  paintChecks: 25392,
   twoColors: 0,
   shades: 2,
   twins: 0,
@@ -61,7 +61,7 @@ CartridgeEF { '262': 10 } false 31440 160 212 [ 1656, 1341 ] 520 0
   secondHits: 0
 }
 rear
-CartridgeEF { '262': 170 } false 31440 160 212 [ 917, 733 ] 7008 0
+CartridgeEF { '262': 170 } false 31440 160 212 [ 917, 757 ] 7008 0
 {
   back: 50,
   depths: '0123457',
@@ -70,9 +70,9 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 917, 733 ] 7008 0
   restart: 0,
   damage: 0,
   reverse: 0,
-  pixels: 2769120,
+  pixels: 2777124,
   wallChecks: 124440,
-  paintChecks: 347320,
+  paintChecks: 348654,
   twoColors: 9,
   shades: 6,
   twins: 0,
@@ -81,7 +81,7 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 917, 733 ] 7008 0
   secondHits: 0
 }
 retry
-CartridgeEF { '262': 638 } false 31440 160 212 [ 667, 510 ] 23360 0
+CartridgeEF { '262': 638 } false 31440 160 212 [ 667, 529 ] 23360 0
 {
   back: 0,
   depths: '7',
@@ -90,9 +90,9 @@ CartridgeEF { '262': 638 } false 31440 160 212 [ 667, 510 ] 23360 0
   restart: 309,
   damage: 6,
   reverse: 0,
-  pixels: 8963580,
+  pixels: 8954076,
   wallChecks: 403920,
-  paintChecks: 533486,
+  paintChecks: 538412,
   twoColors: 0,
   shades: 2,
   twins: 359,
@@ -101,7 +101,7 @@ CartridgeEF { '262': 638 } false 31440 160 212 [ 667, 510 ] 23360 0
   secondHits: 0
 }
 stress
-CartridgeEF { '262': 23998 } false 31440 160 212 [ 169, 130 ] 965178 0
+CartridgeEF { '262': 23998 } false 31440 160 212 [ 169, 149 ] 965178 0
 {
   back: 6270,
   depths: '01234567',
@@ -110,9 +110,9 @@ CartridgeEF { '262': 23998 } false 31440 160 212 [ 169, 130 ] 965178 0
   restart: 0,
   damage: 0,
   reverse: 961,
-  pixels: 380668044,
+  pixels: 383968278,
   wallChecks: 17280600,
-  paintChecks: 53969895,
+  paintChecks: 54725057,
   twoColors: 4386,
   shades: 10,
   twins: 145,
@@ -126,9 +126,9 @@ Stella 8.0_pre
 Frames 4171 level index 4, mode 3, shield 4
 Checked 4007 gameplay frames
 PAL
-19e35aa05fe958d21dcaeee86afd8e2ade629acb1f31053fc5980e2d1caedbd1  VaultZero-PAL.bin
+bdbd0e34881de438a218a886fdeaaf99dc4f213aaea75506c855e9a79267d445  VaultZero-PAL.bin
 play
-CartridgeEF { '312': 3608 } false 31200 160 248 [ 1652, 2608 ] 140420 90
+CartridgeEF { '312': 3608 } false 31200 160 248 [ 1652, 2627 ] 140420 90
 {
   back: 30,
   depths: '01234567',
@@ -137,9 +137,9 @@ CartridgeEF { '312': 3608 } false 31200 160 248 [ 1652, 2608 ] 140420 90
   restart: 0,
   damage: 11,
   reverse: 0,
-  pixels: 56034138,
+  pixels: 56091654,
   wallChecks: 2491920,
-  paintChecks: 6266626,
+  paintChecks: 6288667,
   twoColors: 1275,
   shades: 10,
   twins: 67,
@@ -148,7 +148,7 @@ CartridgeEF { '312': 3608 } false 31200 160 248 [ 1652, 2608 ] 140420 90
   secondHits: 0
 }
 guide
-CartridgeEF { '312': 3800 } false 31200 160 248 [ 1883, 2681 ] 147729 90
+CartridgeEF { '312': 3800 } false 31200 160 248 [ 1883, 2705 ] 147729 90
 {
   back: 0,
   depths: '01234567',
@@ -157,9 +157,9 @@ CartridgeEF { '312': 3800 } false 31200 160 248 [ 1883, 2681 ] 147729 90
   restart: 0,
   damage: 4,
   reverse: 0,
-  pixels: 59769546,
+  pixels: 59835204,
   wallChecks: 2629440,
-  paintChecks: 6649302,
+  paintChecks: 6676069,
   twoColors: 1260,
   shades: 10,
   twins: 17,
@@ -168,7 +168,7 @@ CartridgeEF { '312': 3800 } false 31200 160 248 [ 1883, 2681 ] 147729 90
   secondHits: 0
 }
 corner
-CartridgeEF { '312': 10 } false 31200 160 248 [ 2872, 3517 ] 520 0
+CartridgeEF { '312': 10 } false 31200 160 248 [ 2872, 3541 ] 520 0
 {
   back: 12,
   depths: '4',
@@ -177,9 +177,9 @@ CartridgeEF { '312': 10 } false 31200 160 248 [ 2872, 3517 ] 520 0
   restart: 0,
   damage: 0,
   reverse: 0,
-  pixels: 199296,
+  pixels: 199872,
   wallChecks: 9280,
-  paintChecks: 25296,
+  paintChecks: 25392,
   twoColors: 0,
   shades: 2,
   twins: 0,
@@ -188,7 +188,7 @@ CartridgeEF { '312': 10 } false 31200 160 248 [ 2872, 3517 ] 520 0
   secondHits: 0
 }
 rear
-CartridgeEF { '312': 170 } false 31200 160 248 [ 2133, 2909 ] 7008 0
+CartridgeEF { '312': 170 } false 31200 160 248 [ 2133, 2933 ] 7008 0
 {
   back: 50,
   depths: '0123457',
@@ -197,9 +197,9 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 2133, 2909 ] 7008 0
   restart: 0,
   damage: 0,
   reverse: 0,
-  pixels: 2776020,
+  pixels: 2783916,
   wallChecks: 124480,
-  paintChecks: 343340,
+  paintChecks: 344656,
   twoColors: 19,
   shades: 6,
   twins: 0,
@@ -208,7 +208,7 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 2133, 2909 ] 7008 0
   secondHits: 0
 }
 retry
-CartridgeEF { '312': 638 } false 31200 160 248 [ 1883, 2686 ] 23259 0
+CartridgeEF { '312': 638 } false 31200 160 248 [ 1883, 2705 ] 23259 0
 {
   back: 0,
   depths: '7',
@@ -217,9 +217,9 @@ CartridgeEF { '312': 638 } false 31200 160 248 [ 1883, 2686 ] 23259 0
   restart: 357,
   damage: 8,
   reverse: 0,
-  pixels: 9029808,
+  pixels: 9000492,
   wallChecks: 403920,
-  paintChecks: 539210,
+  paintChecks: 544686,
   twoColors: 0,
   shades: 2,
   twins: 258,
@@ -228,7 +228,7 @@ CartridgeEF { '312': 638 } false 31200 160 248 [ 1883, 2686 ] 23259 0
   secondHits: 0
 }
 stress
-CartridgeEF { '312': 4398 } false 31200 160 248 [ 1416, 2382 ] 176949 0
+CartridgeEF { '312': 4398 } false 31200 160 248 [ 1416, 2401 ] 176949 0
 {
   back: 1175,
   depths: '01234567',
@@ -237,9 +237,9 @@ CartridgeEF { '312': 4398 } false 31200 160 248 [ 1416, 2382 ] 176949 0
   restart: 0,
   damage: 0,
   reverse: 177,
-  pixels: 69808068,
+  pixels: 70414020,
   wallChecks: 3168640,
-  paintChecks: 9912388,
+  paintChecks: 10050249,
   twoColors: 816,
   shades: 10,
   twins: 26,

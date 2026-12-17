@@ -60,9 +60,21 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  const red=colors[ntsc?37:53],gold=colors[22];
  let snapshot;
  const shades=new Map();
+ const pistolRise=ntsc?[11,11,10,10,10,11,11,11,12,12,12]:[11,11,10,10,10,11,11,12,12,12];
+ const rapidRise=ntsc?[11,11,10,10,11,11,12]:[11,11,10,10,11,12];
  function checkPicture(frame){
-   const [buckets,normals,parity,materials]=snapshot;
+   const [buckets,normals,parity,materials,walk]=snapshot;
    const data=frame.getBuffer(),lines=6,pic=display(data,top,repeat);
+   // Check the muzzle and two rows of steel on the actual cartridge output.
+   const view=views.at(-1),dual=view[10]===2,rapid=!(view[5]&64);
+   const age=(rapid?(ntsc?8:7):(ntsc?15:13))-view[11];
+   const rise=rapid?rapidRise:pistolRise;
+   const tip=dual?(age<(rapid?4:5)?13:14):rise[age]??(12+((walk>>3)&1));
+   const metal=[rapid&&!dual?hues[2]+10:14,8,2];
+   for(let i=0;i<3;i++){
+     const pixel=data[(top+6*(tip+i))*160+80];
+     assert.equal(pixel,colors[metal[i]>>1],'barrel '+[mode,count,dual,rapid,age,tip,i]);
+   }
    // A sprite covers the same pixel on all six lines. Check every other
    // pixel against the independently observed map read and ray normal.
    for(let y=0;y<18;y++){
@@ -133,6 +145,8 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      normals.push(normal);parity.push(paints[panel]&1);
      panel=undefined;
    }
+   if(a===0x1d&&row===10&&bank()===15)assert.equal(b&2,0,'center missile');
+   if(a===0x1b&&row===9&&bank()===15&&peek(243)!==2&&!peek(237))assert.equal(b,0,'center sprite');
    if(a===0x1c&&bank()===15){
      // Each accumulated bucket must agree with the original ray hit.
      for(let x=0;x<40;x++){
@@ -218,7 +232,7 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
        }
        if(peek(239)===15)damage++;
        views.push([count,d,x,y,a,peek(228),peek(233),peek(240),peek(241),range,seen,peek(237),second,angle,dist]);
-       snapshot=[buckets.slice(),normals.slice(),parity.slice(),materials.slice()];
+       snapshot=[buckets.slice(),normals.slice(),parity.slice(),materials.slice(),peek(238)];
        picture=true;
        if((cmd&18)===18){reverse++;assert.ok(peek(237)>0);}
      }else if(peek(234)===3)finished++;
