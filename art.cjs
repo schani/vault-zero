@@ -1,0 +1,70 @@
+const palettes=(ntsc)=> {
+ const [r,g,b,a,v,o,m,t]=ntsc?[64,192,144,32,112,48,80,160]:[96,80,176,32,208,64,128,112];
+ // Pairs of byte masks and TIA colors. Each sprite is sampled at four depths.
+ const bot=[0x18,0x3c,0x7e,0x66,0x3c,0x7e,0xff,0xdb,0xff,0xdb,0x7e,0x3c,0x24,0x66,0x66,0x42,0x63,0x63];
+ const chrome=[14,r+8,14,14,r+6,o+8,r+6,14,a+12,o+8,r+4,r+8,10,12,8,6,r+6,14];
+ const mix=(length,fn)=>Array.from({length},(_,i)=>fn(i));
+ const actors=[
+  [bot,chrome],
+  [bot.slice(0,12).concat([0x24,0x66,0x66,0x46,0x60,0x60]),chrome],
+  [[24,60,126,102,60,126,255,189,255,189,126,60,36,102,102,66,195,195],chrome.map((c,i)=>i>=6&&i<=10?[a+8,14,a+12,14,o+12][i-6]:r+6)],
+  [bot,chrome.map((_,i)=>i%3?14:r+12)],
+  [[0x81,0x42,0x99,0x5a,0x24,0x5a,0xe7,0x7e,0x3c,0xff,0x5a,0xa5,0x5a,0x81,0x42,0x81,0,0],chrome.map((_,i)=>[14,a+10,r+6][i%3])],
+  [[0,0,0,0x3c,0x7e,0x66,0x66,0x7e,0x3c,0x18,0x1e,0x18,0x1e,0x1e,0,0,0,0],chrome.map((_,i)=>[a+10,14,a+8][i%3])],
+  [[0,0,0,0,0,0,0,0,0x3c,0x24,0xff,0xe7,0x81,0x81,0xe7,0xff,0xff,0],chrome.map((_,i)=>i>10&&i<16?r+10:14)],
+  [[0,0,0,0,0x18,0x3c,0x7e,0xdb,0x18,0x18,0x18,0x18,0x7e,0x7e,0,0,0,0],chrome.map((_,i)=>g+8)],
+  [[0xff,0xff,0xc3,0xbd,0xbd,0x81,0xa5,0xa5,0x81,0x81,0x99,0x99,0x99,0x99,0x99,0x99,0x99,0x99],chrome.map((_,i)=>i<9?r+8:6)],
+  [[0xff,0x81,0x99,0xbd,0xff,0x99,0x99,0x81,0x81,0x81,0x81,0x81,0x81,0x81,0x81,0x81,0xff,0xff],chrome.map((_,i)=>i<9?g+10:g+6)],
+  [[0,0,0x81,0x42,0x7e,0xdb,0xff,0xe7,0xc3,0xdb,0x7e,0x3c,0xa5,0x81,0x24,0,0,0],
+   [0,0,a+8,14,a+6,a+10,a+12,14,r+10,14,a+8,o+4,14,b+12,b+8,0,0,0]],
+  [[0x42,0x66,0x7e,0x66,0x3c,0xff,0xbd,0xff,0xbd,0xad,0xdb,0x7e,0x24,0x66,0x66,0x66,0x66,0xe7],
+   [14,8,m+10,14,m+8,v+12,m+6,14,a+8,r+12,m+8,8,4,v+12,m+8,6,14,8]]
+ ];
+ const sprites=[];
+ for(const [mask,col] of actors)for(const h of [18,14,10,7]){
+   const p=[[],[]];
+   for(let y=0;y<20;y++){
+     const k=Math.floor((y-Math.floor(10-h/2)+.5)*18/h);
+     p[0].push(mask[k]||0);
+     p[1].push(col[k]||0);
+   }
+   sprites.push(p);
+ }
+ sprites.push([Array(20).fill(0),Array(20).fill(0)]);
+ const guns=[];
+ for(const light of [14,g+10]){
+   for(let k=0;k<4;k++){
+     const bits=[24,60,60,102,126,126,255,255,255,255];
+     const metal=[light,8,2,light,6,4,2,8,4,2];
+     const flame=k===2;
+     const aim=flame?[0x18,0x5a,0x7e,0xff,0x7e,0x3c,0x18]:[0x18];
+     const marks=flame?[o+8,a+12,14,14,a+12,o+8,r+10]:[light];
+     const p=[[],[]], shift=[13,14,14,15][k];
+     for(let y=0;y<20;y++){
+       const j=y-(flame?7:10);
+       p[0].push(aim[j]||bits[y-shift]||0);
+       p[1].push(marks[j]||metal[y-shift]||0);
+     }
+     guns.push(p);
+   }
+ }
+ const walls=[];
+ const teal=ntsc?176:112;
+ // Each pair gives the two possible paint indices in parity order.
+ for(let floor=0;floor<4;floor++)for(let pair=0;pair<4;pair++){
+   const paint=floor===1?[b,teal,a,r,r]:[b,teal,g,a,r];
+   walls.push([paint[pair+(pair&1)],paint[pair+1-(pair&1)]]);
+ }
+ // P0 draws a second actor through row 13, then the barrel at row 15.
+ const extras=[0,1,2,3,5,6,7,8,9].map(id=>sprites[id*4+2].map((a,i)=>{
+   const row=a.slice(1,15).concat([0],guns[3][i].slice(15));
+   if(i){row[10]=14;row[14]=14;}
+   return row;
+ }));
+ // Crop to the 18 projected rows. One trailing byte is read during blanking.
+ for(const [shape,ink] of [...sprites,...guns,...extras]){
+   for(const data of [shape,ink]){data.shift();data.push(0);}
+ }
+ return {sprites,guns,walls,extras};
+};
+module.exports=palettes;

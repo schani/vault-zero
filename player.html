@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VAULT ZERO / Afterglow • Atari 2600</title>
+<style>
+*{box-sizing:border-box}html{background:#101115;color:#f1eada;color-scheme:dark;font:15px/1.5 system-ui,sans-serif}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 30%,#232329,transparent 65%)}
+main{width:min(1190px,94vw);padding:24px 0}
+header,footer,.options,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-bottom:17px;border-bottom:1px solid #48474a;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{display:flex;gap:4px;transform:skewX(-19deg);margin:0 5px}.logo i{background:#e44b39;width:10px;height:31px}.logo i+i{background:#ff9f40}.logo i+i+i{background:#ffe08d}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.2vw,44px);font-weight:950;letter-spacing:-.06em;line-height:1}.accent{color:#ff9e40}
+small,.micro,button,kbd,footer,h2{font:600 12px/1.35 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.065em}
+small,.micro,footer{color:#aca9a7}small{text-align:right}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;align-items:center;gap:36px}
+.monitor{background:#060609;border:1px solid #47474c;box-shadow:0 10px 30px #0004,inset 0 0 0 5px #1d1e22;border-radius:11px;padding:clamp(12px,2vw,23px)}
+canvas{display:block;width:100%;aspect-ratio:1.72/1;image-rendering:pixelated;background:#000}
+.options{margin-top:14px;justify-content:flex-start;flex-wrap:wrap}.options button:last-child{margin-left:auto}
+button,kbd{background:#24252a;color:#dedbd4;border:1px solid #515257;border-radius:5px;padding:10px 12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:hover,button.on,button:focus-visible{color:#fff;border-color:#ff9e40;background:#363237}
+button:active{transform:translateY(1px)}button:focus-visible{outline:1px solid #ff9e40;outline-offset:3px}
+button.primary{background:#ff9e40;border-color:#ffba76;color:#171417;font-weight:bold;box-shadow:0 3px #a34e21}
+button.primary.on,button.primary:active{background:#ffc177}
+h2{color:#ffb262;margin-bottom:8px;font-size:13px;letter-spacing:.14em}
+.route{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#d8d5d2}.route i{height:7px;flex:1;background:linear-gradient(90deg,#548ad2 20%,#54b899 20% 40%,#5cba5c 40% 60%,#dfa447 60% 80%,#d65c5c 80%)}
+aside b{color:#84e0fc}
+aside p{color:#ccc9c6;font-size:15px;line-height:1.5;margin-bottom:15px}
+.row{border-top:1px solid #39393f;padding:9px 0;font-size:14px}
+kbd{display:inline-block;pointer-events:none;padding:3px 7px;text-align:center;min-width:26px}
+.pad{display:grid;grid-template-columns:repeat(3,42px) 1fr;gap:6px;margin-top:18px}
+.pad button{font-size:18px;padding:10px 0}.pad .primary{grid-column:4;grid-row:1/3;font-size:16px;margin-left:7px}
+.up{grid-column:2}.pad button:not(.primary,.up){grid-row:2}.legend{margin:14px 0 0;font-size:13px;line-height:1.65}
+footer{border-top:1px solid #424348;padding-top:16px;margin-top:25px;font-size:11px;flex-wrap:wrap}
+#status{color:#86d7cc}#status:before{content:'● ';font-size:11px}
+@media(max-width:950px){section{grid-template-columns:1fr;gap:23px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center}.pad{margin:0;grid-row:1;grid-column:2}.keys{display:none}.legend{margin:0;grid-column:1/-1}.options{gap:6px}button{padding:8px;font-size:11px}main{max-width:740px}}
+@media(max-width:600px){header{margin-bottom:12px}main{padding:14px 0}small{font-size:10px}.logo i{height:21px;width:6px}.brand{gap:7px}aside{display:flex;flex-direction:column;align-items:stretch;gap:13px}.pad{grid-template-columns:repeat(3,1fr) 1.6fr;order:-1;gap:8px}.pad button{padding:15px 0}.legend,aside p{margin:0;font-size:14px}.options button:last-child{margin-left:0}footer{margin-top:16px}}
+@media(min-width:951px) and (max-height:800px){
+ main{width:min(93vw,max(860px,calc((100svh - 199px)*1.72 + 312px)));padding:12px 0}
+ .monitor{padding:13px}header{margin-bottom:14px;padding-bottom:12px}
+ footer{margin-top:14px;padding-top:10px}h1{font-size:32px}.options{margin-top:10px}
+ aside p{font-size:14px;margin-bottom:10px}.row{padding:6px 0}.pad{margin-top:9px}.legend{margin:9px 0 0}
+}
+@media(min-width:951px) and (max-height:620px){.row{padding:3px 0}.route,aside p{margin-bottom:7px}footer{margin-top:8px;padding-top:8px}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><h1>VAULT <span class="accent">ZERO</span></h1></div><small>Afterglow<br>Atari 2600 &nbsp; / &nbsp; NTSC</small></header>
+<section><div>
+<div class="monitor"><canvas width="160" height="120" aria-label="Vault Zero cartridge display"></canvas></div>
+<div class="options">
+<button id="sound">Sound on</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="watch">Watch run</button>
+</div></div>
+<aside>
+<div><h2>Four floors to freedom</h2>
+<div class="micro route">Entry<i></i>Exit</div>
+<p>Follow the <b>cyan arrow</b>. ↑ Go forward. ↓ Turn around. Clear four sentries, take the key and enter the green lift in the red zone.</p></div>
+<div class="keys">
+<div class="row">Move <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+<div class="row">Turn <span><kbd>←</kbd> <kbd>→</kbd></span></div>
+<div class="row">Start / shoot / retry <kbd>Space</kbd></div>
+<div class="row">Pause <kbd>P</kbd></div>
+</div>
+<div class="pad" aria-label="Joystick">
+<button class="up" data-bit="1" aria-label="Forward">↑</button>
+<button data-bit="4" aria-label="Turn left">←</button><button data-bit="2" aria-label="Reverse">↓</button><button data-bit="8" aria-label="Turn right">→</button><button class="primary" data-bit="16">Fire</button>
+</div>
+<p class="legend">Red bars show health. Gold ticks count sentries. Hold Fire for automatic shots.</p>
+</aside></section>
+<footer><span id="status">Starting</span><span>64 KiB EF &nbsp; / &nbsp; 128 B RAM &nbsp; / &nbsp; 6502.ts</span></footer>
+</main>
+<script type="text/plain" id="licenses">
+/* rights */
+</script>
+<script>
+(()=>{
+/* emulator */
+const byId=id=>document.getElementById(id);
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rom=unpack('ROM_BYTES'),tape=unpack('REPLAY_BYTES');
+const board=new Board(Config.create({tvMode:0,frameStart:36,randomSeed:2,enableAudio:true,pcmAudio:true}),new Cartridge(rom));
+const output=board.getVideoOutput(),joystick=board.getJoystick0(),pcm=board.getPCMChannel();
+const w=output.getWidth(),h=output.getHeight(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+let paused=false,watch=false,sound=true,elapsed=0,prev=0,audio,mixer,nextAudio=0,cursor=0;
+output.setSurfaceFactory(()=>Surface.createFromArrayBuffer(w,h,new ArrayBuffer(4*w*h)));
+output.newFrame.addHandler(frame=>{
+ const pixels=new Uint8ClampedArray(display(frame.getBuffer()).buffer);
+ ctx.putImageData(new ImageData(pixels,w,120),0,0);
+});
+pcm.setFrameBufferFactory(()=>new AudioOutput(new Float32Array(pcm.getFrameSize()),pcm.getSampleRate()));
+pcm.newFrame.addHandler(frame=>{
+ if(!audio||!sound||paused||audio.state!=='running')return;
+ const rate=frame.getSampleRate(),b=audio.createBuffer(1,frame.getLength(),rate),node=audio.createBufferSource();
+ b.copyToChannel(frame.getContent(),0);
+ node.buffer=b;node.connect(mixer);
+ if(nextAudio<audio.currentTime+.004||nextAudio>audio.currentTime+.16)nextAudio=audio.currentTime+.046;
+ node.start(nextAudio);nextAudio+=b.duration;
+});
+function unlock(){
+ if(!sound||!window.AudioContext)return;
+ if(!audio){
+   audio=new AudioContext();mixer=audio.createGain();mixer.gain.value=.46;
+   const filter=audio.createBiquadFilter();filter.type='highpass';filter.frequency.value=32;
+   mixer.connect(filter);filter.connect(audio.destination);
+ }
+ if(audio.state!=='running')audio.resume();
+}
+const held=new Map(),buttons=[...document.querySelectorAll('[data-bit]')];
+const keyBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:16,KeyW:1,KeyS:2,KeyA:4,KeyD:8,Enter:16};
+let tap=0;
+function highlight(){
+ const active=[...held.values()];
+ buttons.forEach(b=>b.classList.toggle('on',active.includes(+b.dataset.bit)));
+}
+function report(){
+ byId('status').textContent=paused?'Paused':watch?'Joystick replay':'Live cartridge';
+ byId('watch').textContent=watch?'Take over':'Watch run';
+ byId('pause').textContent=paused?'Resume':'Pause';
+}
+function press(id,bit){
+ unlock();if(paused||watch){paused=false;watch=false;report()}
+ held.set(id,bit);tap|=bit;highlight();
+}
+function release(id){held.delete(id);highlight()}
+function clear(){held.clear();tap=0;highlight()}
+function pause(){paused=!paused;clear();report();if(!paused)unlock()}
+function reset(play){
+ clear();cursor=0;paused=false;watch=play;
+ board.boot();board.resume();report();if(play)unlock();
+}
+buttons.forEach(b=>{
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,+b.dataset.bit)};
+ b.onlostpointercapture=e=>release(e.pointerId);
+ b.onpointerup=e=>release(e.pointerId);b.onpointercancel=e=>release(e.pointerId);
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(!e.detail){press('click',+b.dataset.bit);release('click')}};
+});
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause();return}
+ if(e.code==='KeyR'){if(!e.repeat)reset(false);return}
+ const bit=keyBits[e.code]||keyBits['Key'+e.key.toUpperCase()]||keyBits[e.key]||(e.key===' '?16:0);if(!bit)return;
+ e.preventDefault();if(!e.repeat)press(e.code||e.key,bit);
+});
+window.addEventListener('keyup',e=>release(e.code||e.key));
+window.addEventListener('blur',()=>{clear();if(cursor>0&&!paused)pause()});
+byId('watch').onclick=()=>{if(watch){watch=false;paused=false;report()}else reset(true)};
+byId('pause').onclick=pause;
+byId('reset').onclick=()=>reset(false);
+byId('sound').onclick=()=>{sound=!sound;byId('sound').textContent=sound?'Sound on':'Sound off';if(sound)unlock();if(mixer)mixer.gain.value=sound ? .46 : 0};
+function loop(now){
+ elapsed=Math.min(90,elapsed+now-(prev||now));prev=now;
+ if(paused)elapsed=0;
+ while(elapsed>=1000/60){
+   elapsed-=1000/60;
+   const cmd=watch?tape[cursor]:[...held.values()].reduce((a,b)=>a|b,tap);
+   tap=0;
+   ['Up','Down','Left','Right','Fire'].forEach((b,i)=>joystick['get'+b]().toggle(!!(cmd&(1<<i))));
+   board.tick(262*228);
+   if(++cursor>=tape.length&&watch){watch=false;report()}
+ }
+ requestAnimationFrame(loop);
+}
+reset(false);
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
