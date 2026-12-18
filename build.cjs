@@ -67,6 +67,7 @@ Shake = $ef
 Target = $f0
 Angle = $f1
 Range = $f2
+SplitGreen = $f2
 Onscreen = $f3
 Stick = $f4
 Hurt = $f5
@@ -1172,7 +1173,10 @@ const sectionSize=code=>{
  return result.data.length-0x80;
 };
 const pages=seq(21,y=>0xf2+min(8,y,20-y)).concat(0xff);
-const middleTables=org(0xf180)+'Page'+dat(pages)+'Fill'+tab(22,y=>y>=9&&y<=11?255:0)+'Ground'+tab(22,y=>y>=11?2:0);
+// X carries the background luminance. Its unused low bit flags two actors.
+const link=0xfc00;
+const middleTables=org(0xf180)+'Page'+dat(pages)+'Fill'+tab(22,y=>y>=9&&y<=11?255:0)+'Ground'+tab(22,y=>y>=11?2:0)+
+ 'Link'+dat([pages[7],pages[7],pages[15],link>>8]);
 let middle=middleTables;
 const art=new Map();
 art.set(0xf000,`
@@ -1198,7 +1202,7 @@ Delay
     nop
     jmp $f200
 `);
-const free=[[0xf033,0xf100],[0xf184,0xf200],[0xfb20,0xfc00],[0xfc00,0xfd00],[0xfd00,0xfe00],[0xfe00,0xff00],[0xff03,0xffa0]];
+const free=[[0xf033,0xf100],[0xf184,0xf200],[0xfb20,0xfc00],[link+0x30,0xfd00],[0xfd00,0xfe00],[0xfe00,0xff00],[0xff03,0xffa0]];
 art.set(0xf100,'Shots'+lines(6,k=>tab(22,y=>y>=[22,9,9,9,9,8][k]&&y<=[0,11,11,10,9,8][k]?2:0)));
 for(let d=0;d<=8;d++){
  const page=0xf200+256*d;
@@ -1219,40 +1223,26 @@ for(let d=0;d<=8;d++){
  // edge. Columns already present in the previous mask stay solid.
  plane(d,'BlueGold',0)+ink('CoatA')+layer(d,'BlueGold',1)+`
     iny
-    lda Page,y
+    lda ${d===6?'Link,x':'Page,y'}
     sta NextRow+1
 `+edge(d,0)+ink('#8')+'    stx $09\n'+seq(5,i=>edge(d,i+1)).join('')+
  plane(d,'TealRed',0)+ink('CoatB')+`    lda Glow
     sta $09
 `+layer(d,'TealRed',1)+'    bit $ffef\n':
- // C57. Reset P0 at C42 on row 12 only in two-actor scenes.
- plane(d,'BlueGold',0)+`    lda Onscreen
-    cmp #2
-`+plane(d,'BlueGold',1)+ink('CoatA')+`    bcc Solo
-    cpy #12
-    bne Plain
-    jmp Split
-Solo
+ // Spare center cycles precompute row 15's right PF0. This leaves
+ // time to reset P0 without advancing the GRP0 latch at the right edge.
+ plane(d,'BlueGold',0)+`    bit Fine
     nop
-    nop
-Plain
-    nop
+`+plane(d,'BlueGold',1)+ink('CoatA')+`    lda GreenMask+3
+    and Deltas+33
+    sta SplitGreen
 `+plane(d,'BlueGold',2)+`    nop
     nop
     nop
     nop
-`+layer(d,'BlueGold',3,2)+`    nop
-    nop
-    nop
-`+plane(d,'BlueGold',5)+`    jmp FineRow
-Split
-`+plane(d,'BlueGold',2)+`    lda #$37
-    sta $04
-    bit Fine
-`+layer(d,'BlueGold',3,2)+`    sta $10
+`+layer(d,'BlueGold',3,2)+`    bit Fine
     bit Fine
 `+plane(d,'BlueGold',5)+`    bit Fine
-FineRow
 `+seq(6,i=>`    lda Deltas+${42+i}
     ora Fine+${i}
     ora Fill,y
@@ -1269,11 +1259,11 @@ FineRow
  const last=`    lda (Foe),y
     sta $1c
     nop
-`+(d===8?`    bit Fine
-    nop
-    nop
-    nop
-    nop
+`+(d===8?`    lda Onscreen
+    cmp #2
+    txa
+    adc #0
+    tax
     nop
 `:'')+plane(d,'Normals',0)+ink('#14')+plane(d,'Normals',1)+(d===8?'    nop\n    bit Fine\n':'')+layer(d,'Normals',2)+`    jmp (NextRow)
 `;
@@ -1282,7 +1272,25 @@ FineRow
  free.push([a,b]);
  if(c<page+256)free.push([c,page+256]);
  middle+=org(a)+core;
- art.set(page,first);
+ if(d===5){
+   // Two actors only. Clear P0 on row 15 and reset it at C42 for
+   // the gun. Rejoin the ordinary row at the right half of the wall.
+   const split=plane(d,'G',0)+`    lda (Gun),y
+    sta $1b
+    lda (Tint),y
+    sta $07
+    lda #7
+    sta $04
+`+ink('#'+(walls[2]+8))+layer(d,'G',1,2)+`    lda SplitGreen
+    sta $0d
+    sta $10
+    jmp ResumeGun
+`;
+   if(sectionSize(split.replace('ResumeGun','$f700'))>0x30)throw Error('gun reset overflow');
+   art.set(link,split);
+   const right=layer(d,'G',4);
+   art.set(page,first.replace(right,'ResumeGun\n'+right));
+ }else art.set(page,first);
  art.set(b,last);
 }
 art.set(0xff00,'    jmp ToHUD\n');
@@ -1448,8 +1456,9 @@ ShapeReady
     beq Split
     jmp Solo
 Split
+    ldx Distance
     lda BoltWidth
-    ora #5
+    ora ExtraWidth,x
     sta $04
     jsr Kick
     lda Bearing
@@ -1460,7 +1469,7 @@ Split
     asl
     asl
     sec
-    sbc #6
+    sbc ExtraBias,x
     bcs Clamp
     lda #0
 Clamp
@@ -1511,7 +1520,9 @@ Prize
     inx
 SetArt
     txa
+    ldx Distance
     clc
+    adc ExtraScale,x
     adc ExtraOffset,y
     tax
 `+ptr('ExtraShape','Gun')+ptr('ExtraInk','Steel')+`    jmp Illuminate
@@ -1595,7 +1606,10 @@ ExtraOffset
 Diameter`+tab(flight+1,t=>[0,48,48,48,32,16][phase(t)])+'PistolKick'+dat(recoil)+'RapidKick'+dat(rapid.concat(Array(16-rapid.length).fill(0)))+
 'Wash'+tab(16,t=>t===0?0:(ntsc?64:96)+[0,2,4,6,10][Math.floor((t-1)/3)])+addr+
  'PaintA'+tab(5,i=>walls[i<2?0:3]+8)+'PaintB'+tab(5,i=>walls[i<3?1:4]+8)+
- org(0xf700)+'Band'+dat(paints));
+ org(0xf700)+'Band'+dat(paints)+
+ org(0xf900)+'ExtraWidth'+tab(130,i=>i<124?5:0)+
+ org(0xfa00)+'ExtraBias'+tab(130,i=>i<124?6:2)+
+ org(0xfb00)+'ExtraScale'+tab(130,i=>i<124?0:20));
 
 // HUD. Health cells, remaining sentries, key possession, deck number.
 const pf=(str)=>[...str].reduce((a,c,i)=>{

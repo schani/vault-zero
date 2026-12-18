@@ -1,5 +1,5 @@
 NTSC
-dce88c09606334d3dac9b6369789bfde53b0273c1fbf38b42cc75d282d34972e  VaultZero-NTSC.bin
+061136a0b69b1f9406cb60bea51302b7f626445216a77533ca0b20eabe5a8382  VaultZero-NTSC.bin
 play
 CartridgeEF { '262': 7042 } false 31440 160 212 [ 90, 419 ] 277572 90
 {
@@ -12,9 +12,9 @@ CartridgeEF { '262': 7042 } false 31440 160 212 [ 90, 419 ] 277572 90
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 109732645,
+  pixels: 109825145,
   wallChecks: 11560080,
-  paintChecks: 29288704,
+  paintChecks: 29289765,
   twoColors: 3961,
   threeColors: 83,
   shades: 10,
@@ -35,9 +35,9 @@ CartridgeEF { '262': 4837 } false 31440 160 212 [ 90, 343 ] 189086 90
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 74193770,
+  pixels: 74277050,
   wallChecks: 7855680,
-  paintChecks: 19437684,
+  paintChecks: 19437090,
   twoColors: 2604,
   threeColors: 36,
   shades: 10,
@@ -81,9 +81,9 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 90, 497 ] 7018 0
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 2680980,
+  pixels: 2682970,
   wallChecks: 290320,
-  paintChecks: 807670,
+  paintChecks: 807302,
   twoColors: 40,
   threeColors: 0,
   shades: 7,
@@ -93,7 +93,7 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 90, 497 ] 7018 0
   secondHits: 0
 }
 retry
-CartridgeEF { '262': 638 } false 31440 160 212 [ 552, 573 ] 23408 0
+CartridgeEF { '262': 638 } false 31440 160 212 [ 552, 497 ] 23408 0
 {
   shots: 9,
   rounds: 207,
@@ -104,9 +104,9 @@ CartridgeEF { '262': 638 } false 31440 160 212 [ 552, 573 ] 23408 0
   lost: 30,
   restart: 261,
   reverse: 0,
-  pixels: 8655225,
+  pixels: 8883315,
   wallChecks: 942480,
-  paintChecks: 950086,
+  paintChecks: 957516,
   twoColors: 561,
   threeColors: 0,
   shades: 3,
@@ -127,9 +127,9 @@ CartridgeEF { '262': 23998 } false 31440 160 212 [ 187, 41 ] 964005 0
   lost: 0,
   restart: 0,
   reverse: 957,
-  pixels: 372842995,
+  pixels: 372907550,
   wallChecks: 40321360,
-  paintChecks: 127139982,
+  paintChecks: 127144566,
   twoColors: 8733,
   threeColors: 118,
   shades: 10,
@@ -144,7 +144,7 @@ Stella 8.0_pre
 Frames 7045 level index 4, mode 3, shield 5
 Checked 6881 gameplay frames
 PAL
-68723196c4dfa3ca2f1de96208e210ac6731dfaaa3811381660d3cfc97cafcf6  VaultZero-PAL.bin
+fada8ec530af2d777d754b999bfb936d71e7d501f612b53c9bbd5b097f75d832  VaultZero-PAL.bin
 play
 CartridgeEF { '312': 6142 } false 31200 160 248 [ 1306, 2519 ] 241791 90
 {
@@ -157,9 +157,9 @@ CartridgeEF { '312': 6142 } false 31200 160 248 [ 1306, 2519 ] 241791 90
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 95624055,
+  pixels: 95702765,
   wallChecks: 10071600,
-  paintChecks: 25681017,
+  paintChecks: 25681952,
   twoColors: 3440,
   threeColors: 62,
   shades: 10,
@@ -180,9 +180,9 @@ CartridgeEF { '312': 4206 } false 31200 160 248 [ 1306, 2519 ] 164113 90
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 64429835,
+  pixels: 64501700,
   wallChecks: 6819120,
-  paintChecks: 16915120,
+  paintChecks: 16914832,
   twoColors: 2256,
   threeColors: 25,
   shades: 10,
@@ -226,9 +226,9 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 1306, 2673 ] 7016 0
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 2682260,
+  pixels: 2683830,
   wallChecks: 290400,
-  paintChecks: 791462,
+  paintChecks: 791162,
   twoColors: 40,
   threeColors: 0,
   shades: 7,
@@ -238,7 +238,7 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 1306, 2673 ] 7016 0
   secondHits: 0
 }
 retry
-CartridgeEF { '312': 638 } false 31200 160 248 [ 1768, 2749 ] 23299 0
+CartridgeEF { '312': 638 } false 31200 160 248 [ 1768, 2673 ] 23299 0
 {
   shots: 10,
   rounds: 190,
@@ -249,9 +249,9 @@ CartridgeEF { '312': 638 } false 31200 160 248 [ 1768, 2749 ] 23299 0
   lost: 30,
   restart: 317,
   reverse: 0,
-  pixels: 8711430,
+  pixels: 8879400,
   wallChecks: 942480,
-  paintChecks: 928478,
+  paintChecks: 932540,
   twoColors: 561,
   threeColors: 0,
   shades: 3,
@@ -272,9 +272,9 @@ CartridgeEF { '312': 4398 } false 31200 160 248 [ 1412, 2369 ] 176758 0
   lost: 0,
   restart: 0,
   reverse: 173,
-  pixels: 68370080,
+  pixels: 68384395,
   wallChecks: 7393440,
-  paintChecks: 23348980,
+  paintChecks: 23350001,
   twoColors: 1597,
   threeColors: 23,
   shades: 10,

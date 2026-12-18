@@ -59,10 +59,19 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    const view=views.at(-1),dual=view[10]===2,rapid=!(view[5]&64);
    const age=(rapid?(ntsc?8:7):(ntsc?15:13))-view[11];
    const rise=rapid?rapidRise:pistolRise;
-   const tip=dual?(age<(rapid?4:5)?14:15):2+(rise[age]??(12+((walk>>3)&1)));
-   const metal=[rapid&&!dual?hues[2]+10:14,8,2];
+   const tip=dual?(age<(rapid?4:5)?16:17):2+(rise[age]??(12+((walk>>3)&1)));
+   const metal=dual&&tip===17?[14,4,14]:[rapid&&!dual?hues[2]+10:14,8,2];
+   if(play&&views.length===1){
+     // Both pairs of boots must touch the floor below the rear wall.
+     for(const [x,foot] of [[54,13],[59,13],[92,14],[102,14]]){
+       const y=Math.round((foot+1)*100/21);
+       assert.equal(pic[(y-1)*160+x],colors[7],'missing boot at '+x);
+       assert.equal(pic[y*160+x],ntsc?0xff2b2b2b:0xff141414,'floating boot at '+x);
+     }
+   }
    for(let i=0;i<3;i++){
-     const pixel=data[(top+5*(tip+i))*160+80];
+     const x=dual&&tip===17&&i===2?70:80;
+     const pixel=data[(top+5*(tip+i))*160+x];
      assert.equal(pixel,colors[metal[i]>>1],'barrel '+[mode,count,dual,rapid,age,tip,i]);
    }
    // Verify the two native silhouettes against all 40 projected rays.
@@ -131,6 +140,11 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    }
    if(a===0x1b&&row===8&&bank()===15&&peek(243)!==2&&!peek(237))assert.equal(b,0,'center sprite');
    if(a===0x1b&&bank()===15){
+     if(peek(243)===2&&second<4&&row<=15){
+       const foot=dist<124?14:13;
+       if(row===foot)assert.ok((b&0xf0)&&(b&15),'missing second guard boots');
+       if(row>foot)assert.equal(b,0,'second guard below floor');
+     }
      // Each accumulated bucket must agree with the original ray hit.
      for(let x=0;x<40;x++){
        const k=x%20,j=(x<20?0:3)+(k<4?0:k<12?1:2);

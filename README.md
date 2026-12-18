@@ -44,7 +44,7 @@ Eight six-byte masks store the coarse heights. The ninth mask is always full. Si
 
 **Raw.png** shows Stella's native scanlines. **Play.html** and the recordings decode each pair of silhouettes with their shared color. The decoder reads only the current video frame. The 42 steps describe wall edges. Sprite and wall color data update 21 times vertically.
 
-Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the second at a fixed size and returns to the gun after group 12. Missile 0 draws the incoming projectile in five stages.
+Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the farther sentry at one of two sizes, seven or nine rows tall. Both poses include the boots. On row 15, player 0 switches to a shorter gun with one row of recoil. Missile 0 draws the incoming projectile in five stages.
 
 Sentries charge independently and share one projectile slot. A shot targets the position you occupied at launch. It lands 24 NTSC frames or 20 PAL frames later, even if you kill the shooter. The projectile animation follows the camera heading. Damage depends on your distance from the target point on impact.
 
@@ -65,7 +65,7 @@ npm run capture
 
 **npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges and records the NTSC inputs needed for the offline page.
 
-**verify.cjs** checks coverage against each ray's depth, then checks all five scanlines in each unobscured group against the map lookup and hit axis. It checks all 18 wall heights and requires a fixed RGB value for each paint and axis outside the damage flash. Tests also cover muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. **Turn.mp4** shows the turn toward the lift.
+**verify.cjs** checks coverage against each ray's depth, then checks all five scanlines in each unobscured group against the map lookup and hit axis. It checks all 18 wall heights and requires a fixed RGB value for each paint and axis outside the damage flash. Tests also cover the opening sentries’ foot placement, muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. **Turn.mp4** shows the turn toward the lift.
 
 **drive.cjs** plays through the joystick. The full run clears all sentries. The shortcut run leaves the lone sentry alive on every floor. The corner, rear and stress tests inject camera and game state. Both campaigns finished in 6502.ts 1.1.4 and replayed through Stella 8.0_pre's libretro core with five health bars left.
 
@@ -81,8 +81,8 @@ npm run capture
 | Hits | 7 | 7 |
 | Dodges | 5 | 7 |
 | Wall coverage checks in full run | 11,560,080 | 10,071,600 |
-| Raw background samples checked | 109,732,645 | 95,624,055 |
-| Wall RGB checks in full run | 29,288,704 | 25,681,017 |
+| Raw background samples checked | 109,825,145 | 95,702,765 |
+| Wall RGB checks in full run | 29,289,765 | 25,681,952 |
 | Distinct wall shades | 10 | 10 |
 | Frames showing two paint colors | 3,961 | 3,440 |
 | Frames showing three paint colors | 83 | 62 |
