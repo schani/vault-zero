@@ -21,24 +21,26 @@ Bolt = $b4
 BoltWidth = $d6
 Glow = $d6
 Normals = $b6
-CoatA = $da
-CoatB = $db
-CoatG = $d8
+CoatA = $ff
+CoatB = $f4
+NextRow = $fd
+Fine = $c8
 BlueGold = $bc
 TealRed = $c2
-GreenMask = $c8
-Phase = $d1
+GreenMask = $d7
+Phase = $d6
 Shooter = $fa
 Other = $d7
 Bearing = $d8
 Distance = $d9
 Wound = $f7
-FX = $c8
-FY = $ca
-Cell = $cc
-Quadrant = $cd
-DX = $ce
-DY = $cf
+FX = $ce
+FY = $d0
+Cell = $da
+Quadrant = $d3
+DX = $d4
+DY = $d5
+Cursor = $db
 Tmp = $d0
 Foe = $ce
 Tint = $d0
@@ -58,7 +60,7 @@ Armor = $e9
 Mode = $ea
 Release = $eb
 ArcSide = $ec
-Danger = $d3
+Danger = $d2
 Heat = $ed
 Walk = $ee
 Shake = $ef
@@ -142,14 +144,14 @@ for(const [i,band] of paints.entries()){
 const precision=37.796875,bias=55;
 const attenuation=x=>round(precision*log2(x));
 const angular=t=>attenuation(1/abs(cos(t*PI/128)));
-const height=d=>min(9,max(2,round(9.6*32/2**(d/precision))));
+const height=d=>min(21,max(4,round(22.4*32/2**(d/precision))));
 function straight(distance){
  const d=precision*log2(distance);
  const mid=round(d),step=d>mid?1:-1;
  for(const candidate of [mid,mid+step,mid-step]){
    let good=true;
    for(let a=0;a<64&&good;a+=2){
-     let prev=9;
+     let prev=21;
      for(let col=0;col<40;col++){
        const t=col-19.5;
        if(a+t>=64)break;
@@ -265,10 +267,12 @@ function rays(first,end){
     lsr
     ${shift} TealRed+${r}
     lda Projection+${8-correction},x
+    lsr
+    ${shift} Fine+${r}
     tax
-    lda Deltas+${r},x
+    lda $30+${r},x
     ora #${1<<bit}
-    sta Deltas+${r},x
+    sta $30+${r},x
     iny
 ${col&1?`    cpy #64
     bne Next${col}
@@ -288,7 +292,7 @@ Next${col}
 // Each column appears in exactly one bucket. XOR integrates a byte
 // of columns from the nearest bucket out to the horizon.
 const accumulate=i=>`    lda Deltas+${i}
-`+lines(6,j=>`    eor Deltas+${i+(j+1)*6}
+`+lines(7,j=>`    eor Deltas+${i+(j+1)*6}
     sta Deltas+${i+(j+1)*6}`);
 
 build(8,org(0xf000)+`
@@ -358,12 +362,7 @@ NoSight
     ora SectorBase
     sta Quadrant
 `+rays(0,22)+`
-    sty Tmp
-; Finish the first four columns and fill the horizon before vertical sync.
-; Later rays only OR bits into the full horizon mask.
-`+accumulate(0)+`
-    ldx #255
-`+lines(6,i=>`    stx Deltas+${i+42}`)+`
+    sty Cursor
     jmp ToSync
 Inspect
     lda Sector,x
@@ -376,11 +375,17 @@ Inspect
     lda SightRange,x
     rts
 `+org(0xf800)+`
-    ldy Tmp
+    ldy Cursor
 `+rays(22,40)+`
     jmp ToDraw
 AddrLow`+tab(16,x=>x*64)+'AddrHigh'+tab(32,x=>240+(x>>2))+org(entry-5)+'Cast\n    ldx Quadrant\n    lda $ffe0,x\n'+org(0xfb00)+'Sector'+tab(256,x=>x>>6)+'SightRange'+tab(256,i=>round((i+bias)*18/precision))+
-org(0xfd00)+tab(256,()=>0x60)+'Projection'+tab(264,i=>6*(9-height(i+bias-8)))+org(0xff9c)+`
+org(0xfd00)+tab(256,()=>0x60)+'Projection'+tab(264,i=>{
+ // The low bit adds the outer half of a row. Bits 1..7 select one
+ // of eight masks. The ninth band is full, so its writes go to the
+ // unused TIA register range $30..$35 instead of console RAM.
+ const d=21-height(i+bias-8);
+ return (d<16?2*(80+6*(d>>1)):0)+1-(d&1);
+})+org(0xff9c)+`
     rts
 `);
 
@@ -403,7 +408,7 @@ Div
 `;
 const flight=ntsc?24:20;
 const phase=t=>t&&Math.ceil(5*t/flight);
-const over=ntsc?87:106,blank=ntsc?75:109;
+const over=ntsc?89:108,blank=ntsc?76:110;
 const coords=(c,axis)=>tab(4,i=>point(i,c)[axis]);
 const maze=c=>c==='#'?0:items.includes(c)?1<<items.indexOf(c):255;
 build(9,org(0xf000)+`
@@ -431,9 +436,9 @@ Frame
     sta $0f
     sta $08
     sta $09
-    sta $25
-    sta $1b
+    sta $26
     sta $1c
+    sta $1b
     sta $1f
     sta $1e
     sta $1d
@@ -765,7 +770,7 @@ Banks
 Health
     .byte 2,3,3,4
 StartX`+coords('S',0)+'StartY'+coords('S',1)+'Heading'+dat(starts)+
-'Arc'+tab(flight,t=>40*(phase(t)-1))+'Profile'+tab(flight,t=>20*phase(t))+
+'Arc'+tab(flight,t=>40*(phase(t)-1))+'Profile'+tab(flight,t=>22*phase(t))+
 [-1,1].map((side,j)=>org(0xf300+256*j)+(j?'BendRight':'BendLeft')+tab(200,i=>{
  const k=floor(i/40),delta=(i%40)-20;
  return max(24,min(145,round(76+delta*(k+1)*.8+[4,18,24,18,9][k]*side)));
@@ -947,9 +952,9 @@ Wait
     sta $02
     lda #2
     sta $00
-    sta $02
-    sta $02
-    sta $02
+; All 20 left columns are ready. Fold one byte of the playfield
+; during each of the three vertical sync lines.
+`+lines(3,i=>accumulate(i)+'\n    sta $02')+`
     lda #0
     sta $00
     lda #${blank}
@@ -1142,24 +1147,172 @@ org(0xf300)+'Width'+tab(130,i=>i<100?6:i<112?5:i<124?3:2)+'Span'+tab(130,i=>i<10
 const recoil=ntsc?[1,1,1,1,1,0,0,0,4,4,4,3,3,3,2,2]:[1,1,1,1,0,0,0,4,4,3,3,3,2,2];
 const rapid=ntsc?[1,1,0,4,4,3,3,2,2]:[1,1,0,4,3,3,2,2];
 const {sprites,guns,walls,extras}=require('./art.cjs')(ntsc);
-let packet=0xf300,graphics='';
-const stored=new Map();
-function pack(list){
- const tbl=list[0].map(()=>[]);
- for(const tuple of list)tuple.forEach((a,i)=>{
-   const key=a.join();
-   if(stored.has(key)){tbl[i].push(stored.get(key));return;}
-   if((packet&255)+a.length>256){
-     packet=(packet+255)&~255;
-     graphics+=org(packet);
-   }
-   stored.set(key,packet);
-   tbl[i].push(packet);
-   graphics+=dat(a);
-   packet+=a.length;
- });
- return tbl;
+// The high byte of NextRow selects a page. Every page starts at the
+// same beam position. Bank 15 owns the sprite data, bank 14 the two
+// side colors and the second, finer silhouette between successive masks.
+const greenByte=i=>i===5?'$fc':'GreenMask+'+i;
+const clear=(start,n,reg='x')=>lines(n,i=>'    st'+reg+' Deltas+'+(start+i))+'\n';
+const pfStore=i=>'    sta '+hex(13+i%3)+'\n';
+const ink=src=>`    lda ${src}
+    sta $08
+`;
+const plane=(d,src,i)=>'    lda '+(src==='G'?greenByte(i):src+'+'+i)+'\n'+
+ (d===8?'':'    and Deltas+'+(6*d+i)+'\n')+pfStore(i);
+const layer=(d,src,start=0,n=6-start)=>seq(n,i=>plane(d,src,start+i)).join('');
+const edge=(d,i)=>`    lda Deltas+${6*d+i}
+    and Fine+${i}
+    ${d?'ora Deltas+'+(6*d+i-6):'bit Fine'}
+`+pfStore(i);
+// Resolve the landing address of each bank switch with the same
+// assembler that emits the final ROM.
+const sectionSize=code=>{
+ const layout=names+middleTables;
+ const result=dasm(layout+org(0xf200)+code,{format:3,quick:true});
+ if(!result.success)throw Error(result.output.join('\n'));
+ return result.data.length-0x80;
+};
+const pages=seq(21,y=>0xf2+min(8,y,20-y)).concat(0xff);
+const middleTables=org(0xf180)+'Page'+dat(pages)+'Fill'+tab(22,y=>y>=9&&y<=11?255:0)+'Ground'+tab(22,y=>y>=11?2:0);
+let middle=middleTables;
+const art=new Map();
+art.set(0xf000,`
+    ldy #0
+    sty NextRow
+    ldx #0
+    stx $06
+    stx $07
+    lda (Foe),y
+    sta $1c
+Ready
+    lda $284
+    bne Ready
+    sta $01
+    lda Glow
+    sta $02
+    sta $09
+    ldx #9
+Delay
+    dex
+    bne Delay
+    nop
+    nop
+    jmp $f200
+`);
+const free=[[0xf033,0xf100],[0xf184,0xf200],[0xfb20,0xfc00],[0xfc00,0xfd00],[0xfd00,0xfe00],[0xfe00,0xff00],[0xff03,0xffa0]];
+art.set(0xf100,'Shots'+lines(6,k=>tab(22,y=>y>=[22,9,9,9,9,8][k]&&y<=[0,11,11,10,9,8][k]?2:0)));
+for(let d=0;d<=8;d++){
+ const page=0xf200+256*d;
+ // C56. GRP0 latches the upcoming GRP1. The middle five bands are
+ // completely covered at their inner edge and can also show missile 0.
+ const first=plane(d,'G',0)+(d===8?plane(d,'G',1):'')+`    lda (Gun),y
+    sta $1b
+    lda (Tint),y
+    sta $07
+    lda (Steel),y
+    sta $06
+`+ink('#'+(walls[2]+8))+(d===8?'':plane(d,'G',1))+(d===8?`    lda (Bolt),y
+    sta $1d
+`:'')+layer(d,'G',2)+`    bit $ffee
+`;
+ const core=d<8?
+ // C67. Each inner mask is split into an outer edge and an inner
+ // edge. Columns already present in the previous mask stay solid.
+ plane(d,'BlueGold',0)+ink('CoatA')+layer(d,'BlueGold',1)+`
+    iny
+    lda Page,y
+    sta NextRow+1
+`+edge(d,0)+ink('#8')+'    stx $09\n'+seq(5,i=>edge(d,i+1)).join('')+
+ plane(d,'TealRed',0)+ink('CoatB')+`    lda Glow
+    sta $09
+`+layer(d,'TealRed',1)+'    bit $ffef\n':
+ // C57. Reset P0 at C42 on row 12 only in two-actor scenes.
+ plane(d,'BlueGold',0)+`    lda Onscreen
+    cmp #2
+`+plane(d,'BlueGold',1)+ink('CoatA')+`    bcc Solo
+    cpy #12
+    bne Plain
+    jmp Split
+Solo
+    nop
+    nop
+Plain
+    nop
+`+plane(d,'BlueGold',2)+`    nop
+    nop
+    nop
+    nop
+`+layer(d,'BlueGold',3,2)+`    nop
+    nop
+    nop
+`+plane(d,'BlueGold',5)+`    jmp FineRow
+Split
+`+plane(d,'BlueGold',2)+`    lda #$37
+    sta $04
+    bit Fine
+`+layer(d,'BlueGold',3,2)+`    sta $10
+    bit Fine
+`+plane(d,'BlueGold',5)+`    bit Fine
+FineRow
+`+seq(6,i=>`    lda Deltas+${42+i}
+    ora Fine+${i}
+    ora Fill,y
+`+pfStore(i)+(i===1?ink('#8')+'    stx $09\n':'')).join('')+
+ plane(d,'TealRed',0)+'    bit Fine\n    nop\n'+ink('CoatB')+`    lda Glow
+    sta $09
+`+plane(d,'TealRed',1)+`    iny
+    lda Page,y
+    sta NextRow+1
+`+layer(d,'TealRed',2,3)+`    ldx Ground,y
+`+plane(d,'TealRed',5)+`
+    bit $ffef
+`;
+ const last=`    lda (Foe),y
+    sta $1c
+    nop
+`+(d===8?`    bit Fine
+    nop
+    nop
+    nop
+    nop
+    nop
+`:'')+plane(d,'Normals',0)+ink('#14')+plane(d,'Normals',1)+(d===8?'    nop\n    bit Fine\n':'')+layer(d,'Normals',2)+`    jmp (NextRow)
+`;
+ const a=page+sectionSize(first),b=a+sectionSize(core),c=b+sectionSize(last);
+ if(c>page+(d===8?288:256))throw Error('raster page '+[d,a-page,b-page,c-page]);
+ free.push([a,b]);
+ if(c<page+256)free.push([c,page+256]);
+ middle+=org(a)+core;
+ art.set(page,first);
+ art.set(b,last);
 }
+art.set(0xff00,'    jmp ToHUD\n');
+// Fill the holes around each raster routine with page-local sprites.
+// Color bytes underneath transparent pixels may overlap other data.
+const tuples=[...sprites,...guns,...extras];
+const packets=tuples.flatMap(([mask,ink])=>[mask,ink.map((c,i)=>mask[i]||i>=8&&i<=11?c:null)]);
+const unique=new Map(packets.map(a=>[a.join(),a]));
+const bytes=new Map(),locations=new Map();
+const slots=free.flatMap(([a,b])=>seq(max(0,b-a-21),i=>a+i));
+const list=[...unique.values()].sort((a,b)=>a.filter(v=>v!==null).length-b.filter(v=>v!==null).length);
+for(const a of list.reverse()){
+ let pos=-1,best=-1;
+ outer:for(const start of slots){
+   let score=0;
+   for(let i=0;i<a.length;i++){
+     const value=bytes.get(start+i);
+     if(value===undefined)continue;
+     if(a[i]!=null&&a[i]!==value)continue outer;
+     if(a[i]!=null)score++;
+   }
+   if(score>best){best=score;pos=start;}
+ }
+ if(pos===-1)throw Error('sprite overflow '+[locations.size,unique.size,bytes.size,free.reduce((n,[a,b])=>n+b-a,0)]);
+ locations.set(a.join(),pos);
+ a.forEach((v,i)=>{if(v!=null)bytes.set(pos+i,v);});
+}
+const pack=list=>[0,1].map(i=>list.map(tuple=>locations.get(packets[tuples.indexOf(tuple)*2+i].join())));
+for(const [a,b] of free)art.set(a,tab(b-a,i=>bytes.get(a+i)||0));
+build(15,[...art.keys()].sort((a,b)=>a-b).map(a=>org(a)+art.get(a)).join(''));
 const ptr=(name,reg)=>`    lda ${name}Lo,x
     sta ${reg}
     lda ${name}Hi,x
@@ -1295,8 +1448,6 @@ ShapeReady
     beq Split
     jmp Solo
 Split
-    lda #12
-    sta Stick
     lda BoltWidth
     ora #5
     sta $04
@@ -1365,8 +1516,6 @@ SetArt
     tax
 `+ptr('ExtraShape','Gun')+ptr('ExtraInk','Steel')+`    jmp Illuminate
 Solo
-    lda #128
-    sta Stick
     lda BoltWidth
     ora #7
     sta $04
@@ -1405,19 +1554,17 @@ Colors
     sta CoatA
     lda PaintB,y
     sta CoatB
-    lda #${walls[2]+8}
-    sta CoatG
 `+lines(6,i=>`    lda BlueGold+${i}
     ora TealRed+${i}
     eor #255
-    sta GreenMask+${i}`)+ '\n'+lines(5,i=>accumulate(i+1))+`
-    lda #$f2
+    sta ${greenByte(i)}`)+ '\n'+lines(3,i=>accumulate(i+3))+`
+    lda #$f1
     sta Bolt+1
     ldx Shake
     lda Wash,x
     sta Glow
     lda #1
-    sta $25
+    sta $26
     jmp ToRaster
 `+poscode+`
 Kick
@@ -1438,98 +1585,17 @@ NUS
     .byte 7,7,5,0
 Bias
     .byte -14,-14,-6,-2
+; GRP0 latches P1 before the next row. Keep its right edge clear.
 Maximum
-    .byte 123,123,139,147
+    .byte 111,111,127,135
 Item
     .byte 0,0,0,0,20,24,28,32
 ExtraOffset
     .byte 0,0,10,10,0
 Diameter`+tab(flight+1,t=>[0,48,48,48,32,16][phase(t)])+'PistolKick'+dat(recoil)+'RapidKick'+dat(rapid.concat(Array(16-rapid.length).fill(0)))+
-'Wash'+tab(16,t=>t===0?0:(ntsc?64:96)+[0,2,4,6,8][Math.floor((t-1)/3)])+addr+
+'Wash'+tab(16,t=>t===0?0:(ntsc?64:96)+[0,2,4,6,10][Math.floor((t-1)/3)])+addr+
  'PaintA'+tab(5,i=>walls[i<2?0:3]+8)+'PaintB'+tab(5,i=>walls[i<3?1:4]+8)+
  org(0xf700)+'Band'+dat(paints));
-
-// Five green bytes are reused around the sprite latch. The stack is
-// available between the last positioning call and the end of the raster.
-const cache=i=>hex([0xfc,0xfd,0,0xfe,0xff,0xd7][i]);
-const paint=i=>`    lda ${cache(i)}
-    sta ${hex(13+i%3)}
-`;
-const plane=(src,i,save=false)=>`    lda Deltas+${i},x
-`+(src?`    and ${src}+${i}
-`:'')+`    sta ${hex(13+i%3)}
-`+(save?'    sta '+cache(i)+'\n':'');
-const ink=src=>`    lda ${src}
-    sta $08
-`;
-const clear=(start,n,reg='x')=>lines(n,i=>'    st'+reg+' Deltas+'+(start+i))+'\n';
-build(15,org(0xf000)+`
-    ldy #0
-    ldx #0
-    stx $06
-    stx $07
-`+plane('',0)+plane('',1)+`Ready
-    lda $284
-    bne Ready
-    sta $01
-    lda (Foe),y
-    sta $1c
-    lda Glow
-    sta $02
-    nop
-    sta $09
-    jmp Colors
-Latch
-    sta $1c
-    lda (Steel),y
-    sta $06
-Colors
-    lda (Tint),y
-    sta $07
-`+ink('#4')+`    lda (Bolt),y
-    sta $1d
-`+plane('',2)+plane('',3)+plane('',4)+plane('',5)+
-'    ldx Offset,y\n'+
-// Silhouette, blue/gold, green, face lighting, teal/red, green.
-plane('BlueGold',0)+ink('CoatA')+lines(5,i=>plane('BlueGold',i+1))+
-`    bit Stick
-    bit Stick
-    bit Stick
-`+plane('GreenMask',0,true)+plane('GreenMask',1,true)+ink('CoatG')+
-lines(4,i=>plane('GreenMask',i+2,i!==0))+
-// C65. A blank row under the second actor lets us reset player 0 at C42.
-plane('Normals',0)+ink('#14')+plane('Normals',1)+plane('Normals',2)+`
-    cpy Stick
-    bne Plain
-`+plane('Normals',3)+`    sta $10
-`+plane('Normals',4)+plane('Normals',5)+`    lda #$37
-    sta $04
-    jmp Fourth
-Plain
-`+plane('Normals',3)+`    nop
-`+plane('Normals',4)+plane('Normals',5)+`    nop
-    nop
-    nop
-    nop
-Fourth
-`+plane('TealRed',0)+ink('CoatB')+lines(5,i=>plane('TealRed',i+1))+`
-    iny
-`+paint(0)+paint(1)+`    lda (Gun),y
-    sta $1b
-`+ink('CoatG')+plane('GreenMask',2)+`    ldx Floor,y
-    cpy #18
-    beq Last
-    bit Stick
-`+paint(3)+paint(4)+paint(5)+
-plane('',0)+plane('',1)+`    lda (Foe),y
-    jmp Latch
-Last
-    nop
-`+paint(3)+paint(4)+paint(5)+`
-    jmp ToHUD
-Offset`+tab(19,y=>6*max(0,min(7,y,17-y)))+'Floor'+tab(19,y=>6*min(7,y))+
-org(0xf200)+lines(6,k=>tab(20,i=>i>=[19,9,9,8,8,8][k]&&i<=[0,12,11,10,9,8][k]?2:0))+
-org(0xf300)+graphics);
 
 // HUD. Health cells, remaining sentries, key possession, deck number.
 const pf=(str)=>[...str].reduce((a,c,i)=>{
@@ -1555,9 +1621,9 @@ build(14,org(0xf000)+`
     lda #0
     sta $09
     sta $08
-    sta $25
-    sta $1b
+    sta $26
     sta $1c
+    sta $1b
     sta $0d
     sta $0e
     sta $0f
@@ -1614,12 +1680,11 @@ EndScore
     sta $0d
     sta $0e
     sta $0f
-`+clear(40,8,'a')+`    sta $02
-    jmp ToControl
+`+clear(40,8,'a')+`    jmp ToControl
 Rail`+tab(16,i=>i?red+8:ice+4)+'HealthIdx'+tab(7,i=>i*5)+'ScoreIdx'+tab(32,i=>5*((i&15).toString(2).split('1').length-1)+(i<16?25:0))+
-'StageIdx'+dat([0,50,100,150])+
-lines(3,i=>org(0xf300+256*i)+'R'+i+dat(rightHUD.map(row=>row[i])))+
-lines(3,i=>org(0xf600+256*i)+'L'+i+dat(leftHUD.map(row=>row[i]))));
+'StageIdx'+dat([0,50,100,150])+middle+
+lines(3,i=>org(0xfb00+256*i)+'R'+i+dat(rightHUD.map(row=>row[i])))+
+lines(3,i=>org(0xfe00+48*i)+'L'+i+dat(leftHUD.map(row=>row[i]))));
 // Title, retry, and extraction screens.
 const font={
  A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],
@@ -1667,7 +1732,7 @@ Sync
     sta $02
     lda #0
     sta $00
-    lda #${ntsc?78:95}
+    lda #${ntsc?76:93}
     sta $296
 `;
 const sceneStart=`

@@ -9,15 +9,30 @@ static bool env(unsigned cmd, void *data){return cmd==RETRO_ENVIRONMENT_SET_PIXE
 static void video(const void *data,unsigned w,unsigned h,size_t pitch){
   if(!frame)fprintf(stderr,"Display %ux%u\n",w,h);
   if(data && w==160 && (h==228 || h==274)){
-    const int top=h==228?40:60,lines=6;
+    const int top=h==228?42:62,lines=5;
     const unsigned char *pic=data;
-    const unsigned char *hud=pic+(top+18*lines+1)*pitch;
+    const unsigned char *hud=pic+(top+21*lines+1)*pitch;
     // A solid, colored separator identifies the gameplay screen.
     if(memcmp(pic,hud,4) && !memcmp(hud,hud+4,4*(w-1))){
-      assert(!memcmp(pic,pic+(top-1)*pitch,w*4));
-      for(int y=0;y<18;y++){
-        const unsigned char *row=pic+(top+y*lines)*pitch;
-        assert(!memcmp(row+2*pitch,row+5*pitch,w*4));
+      const unsigned char *sky=pic+(top-1)*pitch;
+      assert(!memcmp(sky,sky+4,4*(w-1)));
+      // Unobscured columns have identical paint and lighting above
+      // and below the horizon. Only the floor uses a different background.
+      for(int y=0;y<10;y++){
+        const unsigned char *a=pic+(top+y*lines)*pitch;
+        const unsigned char *b=pic+(top+(20-y)*lines)*pitch;
+        for(unsigned x=0;x<w;x++,a+=4,b+=4){
+          int spriteA=1,spriteB=1,diff=0;
+          for(int j=0;j<lines;j++){
+            spriteA &= !memcmp(a,a+j*pitch,4);
+            spriteB &= !memcmp(b,b+j*pitch,4);
+            if(j!=2)diff |= memcmp(a+j*pitch,b+j*pitch,4);
+          }
+          if(diff && !spriteA && !spriteB){
+            fprintf(stderr,"Mismatch at frame %d, row %d, pixel %u\n",frame,y,x);
+            abort();
+          }
+        }
       }
       checked++;
     }

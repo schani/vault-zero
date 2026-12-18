@@ -1,20 +1,20 @@
 NTSC
-e5c7155f07255a0d8d38428d3c64f39e338dcfe2d20367c1e43ccc7c78e649d0  VaultZero-NTSC.bin
+dce88c09606334d3dac9b6369789bfde53b0273c1fbf38b42cc75d282d34972e  VaultZero-NTSC.bin
 play
-CartridgeEF { '262': 7042 } false 31440 160 212 [ 56, 363 ] 277572 90
+CartridgeEF { '262': 7042 } false 31440 160 212 [ 90, 419 ] 277572 90
 {
   shots: 12,
   rounds: 272,
   damage: 7,
   misses: 5,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 112899144,
-  wallChecks: 4954320,
-  paintChecks: 12606195,
+  pixels: 109732645,
+  wallChecks: 11560080,
+  paintChecks: 29288704,
   twoColors: 3961,
   threeColors: 83,
   shades: 10,
@@ -24,20 +24,20 @@ CartridgeEF { '262': 7042 } false 31440 160 212 [ 56, 363 ] 277572 90
   secondHits: 0
 }
 shortcut
-CartridgeEF { '262': 4837 } false 31440 160 212 [ 56, 363 ] 189086 90
+CartridgeEF { '262': 4837 } false 31440 160 212 [ 90, 343 ] 189086 90
 {
   shots: 8,
   rounds: 180,
   damage: 4,
   misses: 4,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 76330800,
-  wallChecks: 3366720,
-  paintChecks: 8366862,
+  pixels: 74193770,
+  wallChecks: 7855680,
+  paintChecks: 19437684,
   twoColors: 2604,
   threeColors: 36,
   shades: 10,
@@ -47,20 +47,20 @@ CartridgeEF { '262': 4837 } false 31440 160 212 [ 56, 363 ] 189086 90
   secondHits: 0
 }
 corner
-CartridgeEF { '262': 10 } false 31440 160 212 [ 1510, 1277 ] 520 0
+CartridgeEF { '262': 10 } false 31440 160 212 [ 1544, 1333 ] 520 0
 {
   shots: 0,
   rounds: 0,
   damage: 0,
   misses: 0,
-  depths: '4',
+  depths: '0,1,2,3,4,5,6,7,8,9',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 199872,
-  wallChecks: 9240,
-  paintChecks: 25392,
+  pixels: 194400,
+  wallChecks: 21520,
+  paintChecks: 59616,
   twoColors: 0,
   threeColors: 0,
   shades: 2,
@@ -70,20 +70,20 @@ CartridgeEF { '262': 10 } false 31440 160 212 [ 1510, 1277 ] 520 0
   secondHits: 0
 }
 rear
-CartridgeEF { '262': 170 } false 31440 160 212 [ 56, 517 ] 7018 0
+CartridgeEF { '262': 170 } false 31440 160 212 [ 90, 497 ] 7018 0
 {
   shots: 0,
   rounds: 0,
   damage: 0,
   misses: 0,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 2757156,
-  wallChecks: 124440,
-  paintChecks: 348708,
+  pixels: 2680980,
+  wallChecks: 290320,
+  paintChecks: 807670,
   twoColors: 40,
   threeColors: 0,
   shades: 7,
@@ -93,20 +93,20 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 56, 517 ] 7018 0
   secondHits: 0
 }
 retry
-CartridgeEF { '262': 638 } false 31440 160 212 [ 518, 517 ] 23408 0
+CartridgeEF { '262': 638 } false 31440 160 212 [ 552, 573 ] 23408 0
 {
   shots: 9,
   rounds: 207,
   damage: 9,
   misses: 0,
-  depths: '7',
+  depths: '1,2,4,5,7,8,9,11,12,13,14,16,17',
   blocked: 0,
   lost: 30,
   restart: 261,
   reverse: 0,
-  pixels: 8919684,
-  wallChecks: 403920,
-  paintChecks: 421301,
+  pixels: 8655225,
+  wallChecks: 942480,
+  paintChecks: 950086,
   twoColors: 561,
   threeColors: 0,
   shades: 3,
@@ -116,20 +116,20 @@ CartridgeEF { '262': 638 } false 31440 160 212 [ 518, 517 ] 23408 0
   secondHits: 0
 }
 stress
-CartridgeEF { '262': 23998 } false 31440 160 212 [ 153, 61 ] 964005 0
+CartridgeEF { '262': 23998 } false 31440 160 212 [ 187, 41 ] 964005 0
 {
   shots: 0,
   rounds: 7734,
   damage: 0,
   misses: 0,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 563,
   lost: 0,
   restart: 0,
   reverse: 957,
-  pixels: 384353256,
-  wallChecks: 17280600,
-  paintChecks: 54734117,
+  pixels: 372842995,
+  wallChecks: 40321360,
+  paintChecks: 127139982,
   twoColors: 8733,
   threeColors: 118,
   shades: 10,
@@ -144,22 +144,22 @@ Stella 8.0_pre
 Frames 7045 level index 4, mode 3, shield 5
 Checked 6881 gameplay frames
 PAL
-fdb48071776a74d7449eefb2bdb4bf205b114000f990c727af04d8451a59b62f  VaultZero-PAL.bin
+68723196c4dfa3ca2f1de96208e210ac6731dfaaa3811381660d3cfc97cafcf6  VaultZero-PAL.bin
 play
-CartridgeEF { '312': 6142 } false 31200 160 248 [ 1272, 2539 ] 241791 90
+CartridgeEF { '312': 6142 } false 31200 160 248 [ 1306, 2519 ] 241791 90
 {
   shots: 14,
   rounds: 266,
   damage: 7,
   misses: 7,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 98382408,
-  wallChecks: 4316400,
-  paintChecks: 11054282,
+  pixels: 95624055,
+  wallChecks: 10071600,
+  paintChecks: 25681017,
   twoColors: 3440,
   threeColors: 62,
   shades: 10,
@@ -169,20 +169,20 @@ CartridgeEF { '312': 6142 } false 31200 160 248 [ 1272, 2539 ] 241791 90
   secondHits: 0
 }
 shortcut
-CartridgeEF { '312': 4206 } false 31200 160 248 [ 1272, 2539 ] 164113 90
+CartridgeEF { '312': 4206 } false 31200 160 248 [ 1306, 2519 ] 164113 90
 {
   shots: 11,
   rounds: 209,
   damage: 5,
   misses: 6,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 66286362,
-  wallChecks: 2922480,
-  paintChecks: 7280617,
+  pixels: 64429835,
+  wallChecks: 6819120,
+  paintChecks: 16915120,
   twoColors: 2256,
   threeColors: 25,
   shades: 10,
@@ -192,20 +192,20 @@ CartridgeEF { '312': 4206 } false 31200 160 248 [ 1272, 2539 ] 164113 90
   secondHits: 0
 }
 corner
-CartridgeEF { '312': 10 } false 31200 160 248 [ 2726, 3453 ] 520 0
+CartridgeEF { '312': 10 } false 31200 160 248 [ 2760, 3509 ] 520 0
 {
   shots: 0,
   rounds: 0,
   damage: 0,
   misses: 0,
-  depths: '4',
+  depths: '0,1,2,3,4,5,6,7,8,9',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 199872,
-  wallChecks: 9280,
-  paintChecks: 25392,
+  pixels: 194400,
+  wallChecks: 21600,
+  paintChecks: 59616,
   twoColors: 0,
   threeColors: 0,
   shades: 2,
@@ -215,20 +215,20 @@ CartridgeEF { '312': 10 } false 31200 160 248 [ 2726, 3453 ] 520 0
   secondHits: 0
 }
 rear
-CartridgeEF { '312': 170 } false 31200 160 248 [ 1272, 2693 ] 7016 0
+CartridgeEF { '312': 170 } false 31200 160 248 [ 1306, 2673 ] 7016 0
 {
   shots: 0,
   rounds: 0,
   damage: 0,
   misses: 0,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 0,
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 2758176,
-  wallChecks: 124480,
-  paintChecks: 341948,
+  pixels: 2682260,
+  wallChecks: 290400,
+  paintChecks: 791462,
   twoColors: 40,
   threeColors: 0,
   shades: 7,
@@ -238,20 +238,20 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 1272, 2693 ] 7016 0
   secondHits: 0
 }
 retry
-CartridgeEF { '312': 638 } false 31200 160 248 [ 1734, 2769 ] 23299 0
+CartridgeEF { '312': 638 } false 31200 160 248 [ 1768, 2749 ] 23299 0
 {
   shots: 10,
   rounds: 190,
   damage: 10,
   misses: 0,
-  depths: '7',
+  depths: '1,2,4,5,7,8,9,11,12,13,14,16,17',
   blocked: 0,
   lost: 30,
   restart: 317,
   reverse: 0,
-  pixels: 8971122,
-  wallChecks: 403920,
-  paintChecks: 411912,
+  pixels: 8711430,
+  wallChecks: 942480,
+  paintChecks: 928478,
   twoColors: 561,
   threeColors: 0,
   shades: 3,
@@ -261,20 +261,20 @@ CartridgeEF { '312': 638 } false 31200 160 248 [ 1734, 2769 ] 23299 0
   secondHits: 0
 }
 stress
-CartridgeEF { '312': 4398 } false 31200 160 248 [ 1378, 2313 ] 176758 0
+CartridgeEF { '312': 4398 } false 31200 160 248 [ 1412, 2369 ] 176758 0
 {
   shots: 0,
   rounds: 1417,
   damage: 0,
   misses: 0,
-  depths: '01234567',
+  depths: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
   blocked: 99,
   lost: 0,
   restart: 0,
   reverse: 173,
-  pixels: 70472388,
-  wallChecks: 3168640,
-  paintChecks: 10051049,
+  pixels: 68370080,
+  wallChecks: 7393440,
+  paintChecks: 23348980,
   twoColors: 1597,
   threeColors: 23,
   shades: 10,

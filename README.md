@@ -34,15 +34,17 @@ Walk over the gold key or the medkit to collect it. A thin wall hides a rapid-fi
 
 ## Engine
 
-Afterglow's 6507 raycaster casts 40 rays each frame. Each ray crosses up to five grid boundaries. Eight six-byte masks give the projected wall heights. Each face takes its paint from the adjoining floor tile and its shade from the wall axis. **Route.png** shows the first floor’s entrance and three branches.
+Afterglow's 6507 raycaster casts 40 rays each frame. Each ray crosses up to five grid boundaries. The walls span 40 columns and 42 vertical steps. Each column has 18 possible heights, from 8 to 42 steps in increments of two. Each face takes its paint from the adjoining floor tile and its shade from the wall axis. **Route.png** shows the first floor’s entrance and three branches.
 
 The build counts steps from the start along open tiles. Color changes at steps 3, 7, 11 and 15. All three branches end at step 16. The build checks each branch and verifies that rays can sample only the current color band and its neighbors.
 
-The console draws 18 rows of six scanlines. Each row carries the floor and silhouette, blue or gold, green, face shading, teal or red, then green again. The projection clips each pass to the wall height in that column. The HUD occupies 15 NTSC lines or 20 PAL lines.
+The cartridge draws 21 groups of five scanlines. The first, second and fourth encode green, blue or gold, and teal or red. The fifth shades the wall by axis. Together these give the silhouette nearer the horizon. A gray third scanline gives the second silhouette, one step farther out. The HUD uses 15 NTSC lines or 20 PAL lines.
 
-**Raw.png** shows the interleaved colors in Stella. Green has two scanlines per row. Other wall colors have one. **Play.html** and the recordings give each color equal weight when combining the six lines. **display.cjs** reads only the emulator's video output. Each frame stands alone.
+Eight six-byte masks store the coarse heights. The ninth mask is always full. Six more bytes select the finer edge for each column. The outer silhouette includes the previous mask plus the selected columns of the current mask. The CPU assembles the left masks during the three vertical sync lines.
 
-Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the second at a fixed size and returns to the gun after row 12. Missile 0 draws the incoming projectile in five stages.
+**Raw.png** shows Stella's native scanlines. **Play.html** and the recordings decode each pair of silhouettes with their shared color. The decoder reads only the current video frame. The 42 steps describe wall edges. Sprite and wall color data update 21 times vertically.
+
+Two actors can share a frame with the gun. TIA player 1 draws the closer actor in four sizes. Player 0 draws the second at a fixed size and returns to the gun after group 12. Missile 0 draws the incoming projectile in five stages.
 
 Sentries charge independently and share one projectile slot. A shot targets the position you occupied at launch. It lands 24 NTSC frames or 20 PAL frames later, even if you kill the shooter. The projectile animation follows the camera heading. Damage depends on your distance from the target point on impact.
 
@@ -63,7 +65,7 @@ npm run capture
 
 **npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges and records the NTSC inputs needed for the offline page.
 
-**verify.cjs** checks coverage against each ray's depth, then checks the six scanlines at each unobscured pixel against the map lookup and hit axis. It requires a fixed RGB value for each paint and axis outside the damage flash. Tests also cover muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. **Turn.mp4** shows the turn toward the lift.
+**verify.cjs** checks coverage against each ray's depth, then checks all five scanlines in each unobscured group against the map lookup and hit axis. It checks all 18 wall heights and requires a fixed RGB value for each paint and axis outside the damage flash. Tests also cover muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. **Turn.mp4** shows the turn toward the lift.
 
 **drive.cjs** plays through the joystick. The full run clears all sentries. The shortcut run leaves the lone sentry alive on every floor. The corner, rear and stress tests inject camera and game state. Both campaigns finished in 6502.ts 1.1.4 and replayed through Stella 8.0_pre's libretro core with five health bars left.
 
@@ -78,9 +80,9 @@ npm run capture
 | Enemy shots | 12 | 14 |
 | Hits | 7 | 7 |
 | Dodges | 5 | 7 |
-| Wall coverage checks in full run | 4,954,320 | 4,316,400 |
-| Raw background samples checked | 112,899,144 | 98,382,408 |
-| Wall RGB checks in full run | 12,606,195 | 11,054,282 |
+| Wall coverage checks in full run | 11,560,080 | 10,071,600 |
+| Raw background samples checked | 109,732,645 | 95,624,055 |
+| Wall RGB checks in full run | 29,288,704 | 25,681,017 |
 | Distinct wall shades | 10 | 10 |
 | Frames showing two paint colors | 3,961 | 3,440 |
 | Frames showing three paint colors | 83 | 62 |
@@ -90,5 +92,5 @@ npm run capture
 
 The first two video frames are excluded from timing checks. The stress test samples legal poses on all four floors. Other poses may have different timing.
 
-For a second emulator, compile **stella.c** against the Stella libretro header and library. Run the executable with the ROM, `out/NTSC.joy` or `out/PAL.joy`, and a BGRA output path. It supplies only joystick input, compares the paired green passes and the top border throughout gameplay, saves a sample every 60 frames and checks the ending state in console RAM. The ZIP includes the two recordings.
+For a second emulator, compile **stella.c** against the Stella libretro header and library. Run the executable with the ROM, `out/NTSC.joy` or `out/PAL.joy`, and a BGRA output path. It supplies only joystick input, compares wall colors and shading above and below the horizon and checks the top border throughout gameplay, saves a sample every 60 frames and checks the ending state in console RAM. The ZIP includes the two recordings.
 

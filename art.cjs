@@ -52,18 +52,20 @@ const palettes=(ntsc)=> {
    }
  }
  const walls=[b,ntsc?176:112,g,a,r];
- // Row 12 is clear for repositioning P0 from the second actor to the gun.
+ // One sprite sample per five scanlines. The last two bytes allow
+ // prefetching past the final row without crossing a page.
+ const scale=a=>mix(22,y=>y===21?0:a[Math.floor(1+(y+.5)*18/21)]);
+ for(const tuple of [...sprites,...guns]){
+   tuple[0]=scale(tuple[0]);
+   tuple[1]=scale(tuple[1]);
+ }
+ for(const [mask,ink] of guns)for(let y=8;y<=11;y++)if(!mask[y])ink[y]=plasma[y-8];
+ // Row 12 is clear for switching P0 from the second actor to the gun.
  const extras=[false,true].flatMap(kick=>[0,1,2,3,5,6,7,8,9,12].map(id=>sprites[id*4+2].map((a,i)=>{
-   const barrel=guns[1][i].slice(14,20);
-   if(!kick)barrel.unshift(i?14:0);
-   const row=a.slice(2,15).concat([0],barrel.slice(0,6));
-   if(i)row.splice(9,5,...plasma);
+   const row=a.slice(2,14).concat([0,0],guns[kick?0:1][i].slice(14));
+   if(i)row.splice(8,4,...plasma.slice(0,4));
    return row;
  })));
- // Crop to the 18 projected rows. One trailing byte is read during blanking.
- for(const [shape,ink] of [...sprites,...guns,...extras]){
-   for(const data of [shape,ink]){data.shift();data.push(0);}
- }
  return {sprites,guns,walls,extras};
 };
 module.exports=palettes;

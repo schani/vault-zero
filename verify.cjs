@@ -30,9 +30,9 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  const hues=ntsc?[144,176,192,32,64]:[176,112,80,32,96];
  let shots=0,misses=0,rounds=0,boltLines=0,flight=0,previousArmor=6,launch=[];
  let panel,paintChecks=0,twoColors=0,threeColors=0,normal=0;
- const normals=[],bands=[],top=ntsc?26:48,repeat=ntsc?2:3;
+ const normals=[],bands=[],top=ntsc?28:50,repeat=ntsc?2:3;
  const depths=new Set();
- let lastRay=0,seed=200;
+ let projected,lastRay=0,seed=200;
  function rng(n){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
    return (seed>>>8)%n;
@@ -53,41 +53,42 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  const rapidRise=ntsc?[11,11,10,10,11,11,12]:[11,11,10,10,11,12];
  function checkPicture(frame){
    const [buckets,normals,bands,materials,walk,shake]=snapshot;
-   const data=frame.getBuffer(),lines=6,pic=display(data,top,repeat);
-   const wash=shake?colors[(ntsc?32:48)+Math.floor((shake-1)/3)]:colors[0];
+   const data=frame.getBuffer(),lines=5,pic=display(data,top,repeat);
+   const wash=shake?colors[(ntsc?32:48)+[0,1,2,3,5][Math.floor((shake-1)/3)]]:colors[0];
    // Check the muzzle and two rows of steel on the actual cartridge output.
    const view=views.at(-1),dual=view[10]===2,rapid=!(view[5]&64);
    const age=(rapid?(ntsc?8:7):(ntsc?15:13))-view[11];
    const rise=rapid?rapidRise:pistolRise;
-   const tip=dual?(age<(rapid?4:5)?13:14):rise[age]??(12+((walk>>3)&1));
+   const tip=dual?(age<(rapid?4:5)?14:15):2+(rise[age]??(12+((walk>>3)&1)));
    const metal=[rapid&&!dual?hues[2]+10:14,8,2];
    for(let i=0;i<3;i++){
-     const pixel=data[(top+6*(tip+i))*160+80];
+     const pixel=data[(top+5*(tip+i))*160+80];
      assert.equal(pixel,colors[metal[i]>>1],'barrel '+[mode,count,dual,rapid,age,tip,i]);
    }
-   // A sprite covers the same pixel on all six lines. Check every other
-   // pixel against the independently observed map read and ray normal.
-   for(let y=0;y<18;y++){
-     const base=(top+6*y)*160;
+   // Verify the two native silhouettes against all 40 projected rays.
+   for(let y=0;y<21;y++){
+     const base=(top+5*y)*160,depth=Math.min(y,20-y)*2;
      for(let x=0;x<160;x++){
-       const ray=x>>2,i=base+x,wall=Math.min(y,17-y)>=buckets[ray];
-       const a=data[i],c=data[i+160],b=data[i+320],lit=data[i+480],e=data[i+640];
-       if(b!==data[i+800])throw Error('raster slip '+[mode,count,y,x,...Array.from({length:6},(_,k)=>colors.indexOf(data[i+k*160])*2)]);
-       if(a===b&&a===c&&a===e&&a===lit&&a!==colors[0]&&(a!==wash||wall||y>=9))continue;
+       const ray=x>>2,i=base+x,wall=depth+1>=buckets[ray],full=depth>=buckets[ray];
+       const g=data[i],a=data[i+160],edge=data[i+320],b=data[i+480],lit=data[i+640];
+       if(g===a&&a===b&&b===lit&&edge===g&&g!==colors[0])continue;
        const ink=wall?materials[ray]+8:0;
-       if(a!==(wall||y>=9?colors[2]:wash)||lit!==(wall&&normals[ray]?colors[7]:wash)||
-           b!==(wall&&bands[ray]===2?colors[ink>>1]:wash)||
-           c!==(wall&&bands[ray]%3===0?colors[ink>>1]:wash)||
-           e!==(wall&&bands[ray]%3===1?colors[ink>>1]:wash))
-          throw Error('paint '+[mode,count,y,x,wall,ink,normals[ray],bands[ray],...[a,b,c,lit,e].map(v=>2*colors.indexOf(v))]);
-       pixels+=6;
-       if(wall&&!shake){
-         // The same pigment and compass axis must produce one RGB value
-         // at every height, camera position and heading in the entire run.
-         const key=ink|normals[ray],rgb=pic[Math.round(y*100/18)*160+x];
-         if(!shades.has(key))shades.set(key,rgb);
-         if(shades.get(key)!==rgb)throw Error('changed shade '+[count,key,x,y]);
-         paintChecks++;
+       if(edge!==(full?colors[4]:y>=11?colors[1]:colors[0])||lit!==(wall&&normals[ray]?colors[7]:wash)||
+           g!==(wall&&bands[ray]===2?colors[ink>>1]:wash)||
+           a!==(wall&&bands[ray]%3===0?colors[ink>>1]:wash)||
+           b!==(wall&&bands[ray]%3===1?colors[ink>>1]:wash))
+          throw Error('paint '+[mode,count,y,x,wall,full,ink,normals[ray],bands[ray],...[g,a,edge,b,lit].map(v=>2*colors.indexOf(v))]);
+       pixels+=5;
+       if(shake)continue;
+       const key=ink|normals[ray];
+       for(let k=0;k<2;k++){
+         const rgb=pic[Math.round((2*y+k)*100/42)*160+x];
+         const inner=y<10?k===1:k===0;
+         if(inner?wall:full){
+           if(!shades.has(key))shades.set(key,rgb);
+           if(shades.get(key)!==rgb)throw Error('changed shade '+[count,key,x,y]);
+           paintChecks++;
+         }else if(rgb!==(y<10?colors[0]:ntsc?0xff2b2b2b:0xff141414))throw Error('wall spill '+[count,y,k,x]);
        }
      }
    }
@@ -97,10 +98,10 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      if(f===4)fs.writeFileSync(path+'-corner.rgba',Buffer.from(pic.buffer));
    }
    if(rear&&f===4)fs.writeFileSync(path+'-rear.rgba',Buffer.from(pic.buffer));
-   const hud=top+18*lines,end=hud+3+repeat*5;
+   const hud=top+21*lines,end=hud+3+repeat*5;
    for(const y of [top-1,hud,hud+2,end,end+1]){
      for(let x=0;x<160;x++){
-       if(data[y*160+x]!==colors[0])throw Error('border '+[mode,count,x,y,data[y*160+x].toString(16)]);
+       if(data[y*160+x]!==((y===top-1)?wash:colors[0]))throw Error('border '+[mode,count,x,y,data[y*160+x].toString(16)]);
      }
    }
    for(let y=hud+3;y<end;y++){
@@ -117,24 +118,27 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      assert.equal(b,expected,'lead channel interrupted');
    }
    // Record each projected height before panel composition reuses the buckets.
-   if(a>=128&&a<176&&rays!==lastRay&&bank()===8){
-     buckets.push(Math.floor((a-128)/6));lastRay=rays;
+   if(((a>=128&&a<176)||(a>=48&&a<54))&&rays!==lastRay&&bank()===8){
+     const coarse=a<128?8:Math.floor((a-128)/6);
+     buckets.push(2*coarse+1-(projected&1));lastRay=rays;
      materials.push(hues[paints[panel]]);
      normals.push(normal);bands.push(paints[panel]);
      panel=undefined;
    }
    if(a===0x1d&&bank()===15&&(b&2)){
-     assert.ok(peek(176)>0&&row>=9&&row<=13,'unexpected missile');
+     assert.ok(peek(176)>0&&row>=9&&row<=12,'unexpected missile');
      boltLines++;
    }
-   if(a===0x1b&&row===9&&bank()===15&&peek(243)!==2&&!peek(237))assert.equal(b,0,'center sprite');
-   if(a===0x1c&&bank()===15){
+   if(a===0x1b&&row===8&&bank()===15&&peek(243)!==2&&!peek(237))assert.equal(b,0,'center sprite');
+   if(a===0x1b&&bank()===15){
      // Each accumulated bucket must agree with the original ray hit.
      for(let x=0;x<40;x++){
        const k=x%20,j=(x<20?0:3)+(k<4?0:k<12?1:2);
-       const mask=1<<(k<4?k+4:k<12?11-k:k-12),depth=Math.min(row,17-row,7);
-       if(!!(peek(128+6*depth+j)&mask)!==(depth>=buckets[x]))throw Error('coverage '+[count,row,x,buckets[x]]);
-       wallChecks++;
+       const mask=1<<(k<4?k+4:k<12?11-k:k-12),depth=Math.min(row,20-row);
+       const inner=depth>=8||!!(peek(128+6*depth+j)&mask);
+       const outer=depth>8||!!(depth&&(peek(122+6*depth+j)&mask))||inner&&!!(peek(200+j)&mask);
+       if(inner!==(2*depth+1>=buckets[x])||outer!==(2*depth>=buckets[x]))throw Error('coverage '+[count,row,x,buckets[x]]);
+       wallChecks+=2;
      }
      row++;
    }
@@ -182,17 +186,18 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
      }
    }
    if(a===0&&b===2)vs=clock();
+   if(a===0&&b===0&&vs&&(bank()===11||bank()===13))assert.equal(clock()-vs,3*228,'vertical sync');
    if(a===1&&b===0){
      if(bank()===15){
        const [x,y,a]=bytes(220,3),d=peek(226);
        assert.ok([40,41,42].includes(rays),'ray count '+rays);
        total+=rays;row=0;
        assert.equal(buckets.length,40);
-       depths.add(Math.max(...buckets));
+       for(const h of buckets)depths.add(h);
        const visible=new Set(materials).size;
        if(visible===2)twoColors++;
        if(visible===3)threeColors++;
-       if(corner)assert.equal(buckets.join(''),'3333333344444444333333222221111110000000');
+       if(corner)assert.equal(buckets.join(''),'6677778888999998887766555543332211000000');
        const seen=peek(243),primary=peek(240);
        if(seen===2){
          assert.ok(second<8&&primary!==second&&range<=dist);
@@ -255,6 +260,7 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
    write(a,b);
  };
  bus.read=a=>{
+   if((a&8191)>=0x1e00&&(a&8191)<0x1f08&&bank()===8)projected=peek(a);
    if((a&0x1f00)===0x1e00&&bank()<8){panel=(a&255)+(bank()&4)*64;normal=0;}
    if((a&0x1fc0)===0x1980&&bank()<8)normal=1;
    if((a&8191)===0x1fe8&&bank()<8)rays++;
@@ -269,7 +275,7 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
  };
  v.newFrame.addHandler(frame=>{
    if(picture){
-     assert.equal(row,18);
+     assert.equal(row,21);
      assert.equal(!!boltLines,!!views.at(-1)[17],'missile scanlines');
      if(boltLines)rounds++;
      checkPicture(frame);picture=false;
@@ -295,10 +301,10 @@ const rom=fs.readFileSync('VaultZero-'+mode+'.bin');
   fs.writeFileSync(path+'.json',JSON.stringify(views));
  }
  console.log(cart.constructor.name,times,cart._hasSC,audio.getSampleRate(),w,h,margins,total,finished);
- console.log({shots,rounds,damage,misses,depths:[...depths].sort().join(''),blocked,lost,restart,reverse,pixels,wallChecks,paintChecks,twoColors,threeColors,shades:shades.size,twins,mixed,pairedCharge,secondHits});
+ console.log({shots,rounds,damage,misses,depths:[...depths].sort((a,b)=>a-b).join(','),blocked,lost,restart,reverse,pixels,wallChecks,paintChecks,twoColors,threeColors,shades:shades.size,twins,mixed,pairedCharge,secondHits});
  if(play){
    assert.equal(shades.size,10);
-   assert.ok(depths.size===8&&shots>0&&misses>0&&rounds>0);
+   assert.ok(depths.size===18&&shots>0&&misses>0&&rounds>0);
    assert.ok(twoColors>0&&threeColors>0&&finished>0&&damage&&twins&&mixed&&pairedCharge);
    for(let d=0;d<4;d++)assert.ok(views.some(v=>v[1]===d&&!(v[5]&31)));
    assert.ok(views.some(v=>v[1]===0&&!(v[5]&64)));
