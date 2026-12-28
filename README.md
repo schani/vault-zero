@@ -1,5 +1,22 @@
 # Vault Zero
 
+A first-person shooter for the Atari 2600.
+
+**[Play it in your browser](https://schani.github.io/vault-zero/)**
+
+[![Vault Zero running on a TV in a 1979 living room](docs/Social.jpg)](https://schani.github.io/vault-zero/)
+
+## Download the cartridge
+
+| ROM | For |
+|---|---|
+| [VaultZero-NTSC.bin](https://github.com/schani/vault-zero/raw/main/VaultZero-NTSC.bin) | 60 Hz consoles (Americas, Japan) and most emulators |
+| [VaultZero-PAL.bin](https://github.com/schani/vault-zero/raw/main/VaultZero-PAL.bin) | 50 Hz consoles (Europe, Australia) |
+
+Open the file in an emulator such as [Stella](https://stella-emu.github.io/), or copy it to a flash cartridge that supports the 64 KiB EF format. It has not been tested on a physical console.
+
+## How to play
+
 Escape four floors of an automated vault. At each junction, one path leads to the key, one to the lift and one to a lone sentry. The sentry is optional. Find the key, then enter the lift when its doors turn green.
 
 Wall colors mark distance from the start. Every path goes from blue through teal, green and gold to red. Backtrack toward cooler colors to find the junction again.
@@ -11,7 +28,7 @@ Wall colors mark distance from the start. Every path goes from blue through teal
 | 3 | 5 | 11 |
 | 4 | 3 | 13 |
 
-Open **Play.html** offline or load the matching **VaultZero-NTSC.bin** or **VaultZero-PAL.bin** on a 64 KiB EF-compatible cartridge or emulator. The browser runs the NTSC ROM in 6502.ts. **Watch run** feeds it controller inputs. Press a movement key or **Take over** to play from there.
+The browser player runs the NTSC ROM in 6502.ts. **Play.html** is the same page in one offline file. **Watch run** feeds it controller inputs. Press a movement key or **Take over** to play from there.
 
 | Action | Left joystick | Browser |
 |---|---|---|
@@ -30,9 +47,19 @@ A red flash costs one health bar. Gold ticks count live sentries. The rightmost 
 
 Walk over the gold key or the medkit to collect it. A thin wall hides a rapid-fire upgrade on each floor. Both the upgrade and your health reset at the next lift.
 
-## Red Shift
+## Music
 
-**RedShift.mp3** is one 32-second loop recorded from the NTSC cartridge. Both ROMs play the theme in A minor at 120 BPM. Four bars end on B. The answer lands on A. The bridge climbs to high C before the opening returns. The first channel carries the melody throughout play. The second plays a short, pulsing accompaniment between sound effects.
+| Track | Plays on |
+|---|---|
+| [Cold Standby](music/3-ColdStandby.mp3) | Title and retry |
+| [Dead Reckoning](music/1-DeadReckoning.mp3) | Floors 1 and 2 |
+| [Pickpocket](music/4-Pickpocket.mp3) | Floor 3 |
+| [Chainfeed](music/2-Chainfeed.mp3) | Floor 4 |
+| [Top Floor](music/5-TopFloor.mp3) | Escape |
+
+Each track is a 16-bar loop for two voices. One voice carries the lead. The other interleaves drums and bass and gives way to combat sounds. The TIA divides its clock by whole numbers, so each key was chosen for the notes it can reach. Every note is within 20 cents.
+
+A step takes one byte: three bits select an instrument and five set the pitch. An instrument is eight frames of waveform, volume and optional fixed pitch. Two bytes of RAM hold the position. **score.cjs** contains the scores. **music/render.cjs** plays each one from its own 4 KiB cartridge to record the MP3s.
 
 ## Engine
 
@@ -46,7 +73,7 @@ Paint comes from the adjacent floor tile. The hue changes at steps 3, 7, 11 and 
 
 **Raw.png** shows the opening view. **Texture.png** and the silent **Texture.mp4** show the approach to the far wall. All three use Stella's NTSC output cropped and enlarged with nearest-neighbor scaling.
 
-**Play.html** embeds both room images. **crt.js** projects a fixed 160 × 130 crop of the 6502.ts framebuffer onto the glass. WebGL adds curvature, glow and scanlines. Browsers without WebGL use a flat canvas. These effects run only in the player.
+**crt.js** projects a fixed 160 × 130 crop of the 6502.ts framebuffer onto the glass. WebGL adds curvature, glow and scanlines. Browsers without WebGL use a flat canvas. These effects run only in the player.
 
 Two actors can share a frame with the gun. TIA player 1 draws the closer actor in ten sizes. Pickups range from 4 to 13 rows in single steps. Sentries and lifts grow by at most two rows per step. The bitmap uses five to eight columns at 1×, 2× or 4× hardware width, limiting each step to four color clocks. Player 0 draws the farther actor using the three smallest sizes. On row 15, player 0 switches to a shorter gun with one row of recoil. Missile 0 draws the incoming projectile in five stages.
 
@@ -69,7 +96,7 @@ npm run capture
 
 **npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges and records the NTSC inputs needed for the offline page.
 
-**verify.cjs** checks the wall and cutout masks against a separate ray calculation, the four paint samples against the map and exposed pixels against the TIA palette. The stationary corner test compares consecutive frames byte for byte. Other tests check every sprite size for monotonic growth and verify hardware widths and pickup masks during play. Tests also cover the opening sentries’ foot placement, muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. **Turn.mp4** shows the turn toward the lift.
+**verify.cjs** checks the wall and cutout masks against a separate ray calculation, the four paint samples against the map and exposed pixels against the TIA palette. The stationary corner test compares consecutive frames byte for byte. Other tests check every sprite size for monotonic growth and verify hardware widths and pickup masks during play. Tests also cover the opening sentries’ foot placement, muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. During play every music register write is compared with the score. **Turn.mp4** shows the turn toward the lift.
 
 **drive.cjs** plays through the joystick. The full run clears all sentries. The shortcut run leaves the lone sentry alive on every floor. The corner, rear and stress tests inject camera and game state. Both campaigns finished in 6502.ts 1.1.4 and replayed through Stella 8.0_pre's libretro core with five health bars left.
 
@@ -100,3 +127,6 @@ The first two video frames are excluded from timing checks. The stress test samp
 
 For a second emulator, compile **stella.c** against the Stella libretro header and library. Run the executable with the ROM, `out/NTSC.joy` or `out/PAL.joy`, and a BGRA output path. It supplies only joystick input, checks matching scanline pairs and the top border throughout gameplay, saves a sample every 60 frames and checks the ending state in console RAM. The ZIP includes both joystick recordings. To capture every frame, append the argument `all`. For NTSC, use `out/full-NTSC.bgra` as the output path and run `sh capture.sh stella` to export the screenshots and 60 fps clip.
 
+## Also in this repository
+
+[`more/`](more) holds other experiments: [Catacomb](more/catacomb) and [Afterglow](more/afterglow) for the Atari 2600, [Undertow](more/undertow) and [Slipstream](more/slipstream) for the Game Boy.

@@ -1,4 +1,5 @@
 // Embed the installed CommonJS modules and license notices in one offline page.
+// docs/ holds the same page for GitHub Pages with the room images as separate files.
 const fs=require('fs'),path=require('path'),{createRequire}=require('module');
 const names=['machine/stella/Board','machine/stella/Config','machine/stella/cartridge/CartridgeEF','video/surface/ArrayBufferSurface','tools/AudioOutputBuffer'];
 const roots=names.map(n=>require.resolve('6502.ts/lib/'+n));
@@ -27,7 +28,9 @@ const base64=file=>fs.readFileSync(file).toString('base64');
 const page=fs.readFileSync('player.html','utf8').replace('/* emulator */',()=>source.replaceAll('</script','<\\/script'))
  .replace('/* rights */',()=>notices.join('\n'))
  .replace('/* display */',()=>fs.readFileSync('crt.js','utf8'))
- .replace('Room.webp','data:image/webp;base64,'+base64('Room.webp'))
- .replace('Tall.webp','data:image/webp;base64,'+base64('Tall.webp'))
  .replace('ROM_BYTES',base64('VaultZero-NTSC.bin')).replace('REPLAY_BYTES',base64('out/NTSC.joy'));
-fs.writeFileSync('Play.html',page);
+fs.mkdirSync('docs',{recursive:true});
+fs.writeFileSync('docs/index.html',page);
+const rooms=['Room.webp','Tall.webp'];
+rooms.forEach(n=>fs.copyFileSync(n,'docs/'+n));
+fs.writeFileSync('Play.html',rooms.reduce((s,n)=>s.replace('url('+n+')',()=>'url(data:image/webp;base64,'+base64(n)+')'),page));
