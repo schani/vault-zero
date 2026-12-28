@@ -1,10 +1,10 @@
 // Project the same rectangular crop of the NTSC signal on every frame.
 function tube(canvas,w,h){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false});
+ const gl=canvas.getContext('webgl',{antialias:false,depth:false});
  if(!gl){
    const ctx=canvas.getContext('2d',{alpha:false});
    canvas.parentElement.classList.add('flat');
-   return pixels=>ctx.putImageData(new ImageData(pixels,w,h),0,0);
+   return {size(){},show:pixels=>ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),0,0)};
  }
  const program=gl.createProgram();
  function shader(type,source){
@@ -45,7 +45,8 @@ function tube(canvas,w,h){
     color*=1.+.038*cos(2.0943951*(gl_FragCoord.x+vec3(0.,1.,2.)));
     color*=1.-.115*dot(q,q);
     color*=1.-smoothstep(.062,.096,rim);
-    gl_FragColor=vec4(color,1.);
+    // Let the room's reflection on the glass show through the dark parts.
+    gl_FragColor=vec4(min(color,1.),min(1.,max(color.r,max(color.g,color.b))));
   }`);
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -63,16 +64,13 @@ function tube(canvas,w,h){
  gl.uniform2f(gl.getUniformLocation(program,'size'),w,h);
  const lines=gl.getUniformLocation(program,'lines');
  const draw=()=>gl.drawArrays(gl.TRIANGLES,0,3);
- new ResizeObserver(([entry])=>{
-   const {width,height}=entry.contentRect;
-   const scale=Math.min(devicePixelRatio,2048/width);
-   canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+ return {size(width,height){
+   canvas.width=width;canvas.height=height;
    gl.viewport(0,0,canvas.width,canvas.height);
    gl.uniform1f(lines,Math.min(1,Math.max(0,canvas.height/h-2)));
    draw();
- }).observe(canvas);
- return pixels=>{
+ },show(pixels){
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
    draw();
- };
+ }};
 }

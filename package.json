@@ -2,8 +2,8 @@
   "name": "vault-zero",
   "private": true,
   "scripts": {
-    "build": "node build.cjs && node build.cjs --ntsc",
-    "test": "npm run build && node verify.cjs 12 corner --ntsc && node verify.cjs 12 corner && node verify.cjs 172 rear --ntsc && node verify.cjs 172 rear && node verify.cjs 8000 shortcut && node verify.cjs 8000 shortcut --ntsc && node verify.cjs 640 retry && node verify.cjs 640 retry --ntsc && node verify.cjs 4400 stress && node verify.cjs 24000 stress --ntsc && node verify.cjs 8000 play && node verify.cjs 8000 play --ntsc",
+    "build": "node build.cjs && node build.cjs --ntsc --half && node build.cjs --ntsc",
+    "test": "npm run build && node verify.cjs 12 corner --ntsc && node verify.cjs 12 corner && node verify.cjs 172 rear --ntsc && node verify.cjs 172 rear && node verify.cjs 8000 shortcut && node verify.cjs 8000 shortcut --ntsc && node verify.cjs 640 retry && node verify.cjs 640 retry --ntsc && node verify.cjs 4400 stress && node verify.cjs 24000 stress --ntsc && node verify.cjs 8000 play && node verify.cjs 8000 play --ntsc && node check.cjs && node pace.cjs",
     "player": "npm run build && node verify.cjs 8000 play --ntsc && node pack.cjs",
     "capture": "npm run build && node verify.cjs 8000 play save --ntsc && node verify.cjs 172 rear save --ntsc && sh capture.sh"
   },

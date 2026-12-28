@@ -1,4 +1,6 @@
 const ntsc=process.argv.includes('--ntsc');
+// Turn the ray tables by one heading. The cartridge itself only looks along even headings.
+const half=Number(process.argv.includes('--half'));
 const fs=require('fs'),dasm=require('dasm').default;
 const {sin,cos,atan2,hypot,floor,round,abs,PI,min,max,log2}=Math;
 const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
@@ -122,7 +124,7 @@ function build(bank,body){
 }
 
 const slope=(q,y)=>{
- const a=(64*q+y+.5)*PI/128;
+ const a=(64*q+y+half+.5)*PI/128;
  const u=abs(cos(a)),v=abs(sin(a));
  return 2*round(128*u/(u+v));
 };
@@ -173,7 +175,7 @@ for(let bank=0;bank<8;bank++){
  }
  body+='Grid'+dat(grid)+'Slope'+tab(64,y=>slope(q,y));
  for(const [name,f] of [['LogCos',cos],['LogSin',sin]])
-   body+=name+tab(64,y=>attenuation(1/abs(f((q*64+y+.5)*PI/128))));
+   body+=name+tab(64,y=>attenuation(1/abs(f((q*64+y+half+.5)*PI/128))));
  for(const axis of ['X','Y'])body+='Depth'+axis+tab(16*limit,i=>depths[i^((axis==='X'?sx:sy)>0?15:0)]-bias-Number(i>=16));
  // DDA remainders span [0,p) for X and [p,256) for Y. Scale both
  // the midpoint and the width by that span to anchor the recess to the face.
@@ -462,7 +464,7 @@ Both
 NoSight
     lda Theta
     sec
-    sbc #20
+    sbc #${20+half}
     tax
     and #63
     tay
@@ -492,7 +494,7 @@ org(0xfb00)+'LastLeft\n'+rays(18,22)+`
 `+
 org(0xfc00)+'SightRange'+tab(256,i=>round((i+bias)*18/precision))+
 org(0xfd00)+`Inspect
-    txa
+${half?'    dex\n':''}    txa
     asl
     rol
     rol
@@ -1987,4 +1989,6 @@ Begin
 End
     .byte 0,40,80,120
 `+lines(7,i=>org(0xf200+128*i)+'Card'+i+dat(cards.map(r=>r[i])))+sceneData);
-fs.writeFileSync(ntsc?'VaultZero-NTSC.bin':'VaultZero-PAL.bin',Buffer.concat(banks));
+// Only the ray casting banks differ.
+if(half)fs.writeFileSync('out/Half.bin',Buffer.concat(banks.slice(0,9)));
+else fs.writeFileSync(ntsc?'VaultZero-NTSC.bin':'VaultZero-PAL.bin',Buffer.concat(banks));

@@ -28,18 +28,18 @@ Wall colors mark distance from the start. Every path goes from blue through teal
 | 3 | 5 | 11 |
 | 4 | 3 | 13 |
 
-The browser player runs the NTSC ROM in 6502.ts. **Play.html** is the same page in one offline file.
+The browser player runs the NTSC ROM in 6502.ts. **Play.html** is the same page in one offline file. The console makes 60 pictures a second. On a 120 Hz screen the player adds the view from halfway through each step and turn.
 
 | Action | Left joystick | Keyboard | Touch |
 |---|---|---|---|
-| Turn | Left / right | ← / → or A / D | Drag left / right |
-| Move | Up / down | ↑ / ↓ or W / S | Drag up / down |
-| Start, shoot, retry | Fire | Space | Tap or hold |
-| Shoot while moving | Direction + Fire | Direction + Space | Drag, then press with a second finger |
+| Turn | Left / right | ← / → or A / D | Slide left / right |
+| Move | Up / down | ↑ / ↓ or W / S | Slide up / down |
+| Start, shoot, retry | Fire | Space | Tap |
+| Shoot while moving | Direction + Fire | Direction + Space | Hold a direction, then press with a second finger |
 | Pause | — | P or Esc | — |
 | Title | Console Reset | R | Reload |
 
-Touch works anywhere on the screen. The game pauses while the page is in the background. Click the plush to come back here.
+Touch works anywhere on the screen. The spot where your finger lands is the center of a direction pad. Slide back to it to stop. The game pauses while the page is in the background. Click the plush to come back here.
 
 Line up the barrel and hold Fire. Each shot lifts the barrel while your aim stays fixed. A glowing chest and rising tone warn you that a sentry is charging. Break sight before it fires or move at least half a tile in the next 0.4 seconds. Turning in place won't dodge the shot. **Incoming.gif** shows a hit at half speed.
 
@@ -75,6 +75,8 @@ Paint comes from the adjacent floor tile. The hue changes at steps 3, 7, 11 and 
 
 **crt.js** projects a fixed 160 × 130 crop of the 6502.ts framebuffer onto the glass. WebGL adds curvature, glow and scanlines. Browsers without WebGL use a flat canvas. These effects run only in the player.
 
+**engine.js** runs the console and the glass in a worker. Safari limits pages to 60 Hz but shows a worker’s pictures at once. **console.js** draws the half steps on a second console that copies the first one’s memory and moves the camera back by half a step. Turns land between the headings in the cartridge’s ray tables, so `node build.cjs --ntsc --half` makes a second set, used only by the player. **fast.js** lets the emulated TIA work in long runs instead of single clocks.
+
 Two actors can share a frame with the gun. TIA player 1 draws the closer actor in ten sizes. Pickups range from 4 to 13 rows in single steps. Sentries and lifts grow by at most two rows per step. The bitmap uses five to eight columns at 1×, 2× or 4× hardware width, limiting each step to four color clocks. Player 0 draws the farther actor using the three smallest sizes. On row 15, player 0 switches to a shorter gun with one row of recoil. Missile 0 draws the incoming projectile in five stages.
 
 Sentries charge independently and share one projectile slot. A shot targets the position you occupied at launch. It lands 24 NTSC frames or 20 PAL frames later, even if you kill the shooter. The projectile animation follows the camera heading. Damage depends on your distance from the target point on impact.
@@ -97,6 +99,8 @@ npm run capture
 **npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges, plays through the NTSC one and packs the page.
 
 **verify.cjs** checks the wall and cutout masks against a separate ray calculation, the four paint samples against the map and exposed pixels against the TIA palette. The stationary corner test compares consecutive frames byte for byte. Other tests check every sprite size for monotonic growth and verify hardware widths and pickup masks during play. Tests also cover the opening sentries’ foot placement, muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. During play every music register write is compared with the score. **Turn.mp4** shows the turn toward the lift.
+
+**check.cjs** plays the recorded game on the player’s console and on a stock 6502.ts board and compares every picture, memory byte and sound sample. It also checks that half steps leave no trace. **pace.cjs** checks the timing on simulated screens from 30 to 240 Hz.
 
 **drive.cjs** plays through the joystick. The full run clears all sentries. The shortcut run leaves the lone sentry alive on every floor. The corner, rear and stress tests inject camera and game state. Both campaigns finished in 6502.ts 1.1.4 and replayed through Stella 8.0_pre's libretro core with five health bars left.
 

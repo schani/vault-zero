@@ -20,23 +20,26 @@ main{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isol
  --glass:clamp(85dvh,47vw,92dvh);
  position:absolute;left:calc(50% + clamp(0px,12vw - 16dvh,3.5vw));top:clamp(40%,31dvh + 9vw,45.5%);
  width:calc(min(var(--glass),100vw)*1536/540);aspect-ratio:3/2;
- transform:translate(-47.0052%,-46.2891%);background:center/100% 100% url(Room.webp);
+ transform:translate(-47.0052%,-46.2891%);--fade:none;background:center/100% 100%;background-image:var(--fade),url(Room.webp);
 }
-.tube{position:absolute;left:29.4271%;top:26.3672%;width:35.15625%;height:39.84375%;mix-blend-mode:screen}
+.tube{position:absolute;left:29.4271%;top:26.3672%;width:35.15625%;height:39.84375%}
 /* The plush sits at (1011,564)-(1193,759) in Room and (519,955)-(670,1087) in Tall. */
 .plush{position:absolute;left:65.82%;top:55.08%;width:11.85%;height:19.04%;border-radius:30%;-webkit-user-drag:none}
 .plush:focus-visible{outline:2px solid #ffc16f}
 canvas{display:block;width:100%;height:100%}
-.flat{border-radius:10% / 12%;overflow:hidden}
+.flat{border-radius:10% / 12%;overflow:hidden;mix-blend-mode:screen}
 .flat:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#0000 50%,#0009),repeating-linear-gradient(#0002,#0000 3px)}
 main:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#16080100 42%,#12090655 98%)}
 @media(max-aspect-ratio:6/5){
- .room{--glass:min(88vw,85dvh);background-image:url(Tall.webp);aspect-ratio:2/3;transform:translate(-46.875%,-50%)}
+ .room{--glass:min(88vw,85dvh);background-image:var(--fade),url(Tall.webp);aspect-ratio:2/3;transform:translate(-46.875%,-50%)}
  .tube{left:29.296875%;top:41.14583%;height:17.70833%}
  .plush{left:50.68%;top:62.17%;width:14.75%;height:8.6%}
 }
-@media(min-aspect-ratio:9/4){.room{left:50%;mask-image:linear-gradient(90deg,transparent,black 5% 95%,transparent)}}
-@media(max-aspect-ratio:1/3){.room{mask-image:linear-gradient(transparent,black 6% 94%,transparent)}}
+@media(min-aspect-ratio:9/4){.room{left:50%;--fade:linear-gradient(90deg,#110a06,#110a0600 5% 95%,#110a06)}}
+@media(max-aspect-ratio:1/3){.room{--fade:linear-gradient(#110a06,#110a0600 6% 94%,#110a06)}}
+.pacer{position:absolute;top:0;left:0;width:8px;height:8px;overflow:scroll;pointer-events:none;scrollbar-width:none}
+.pacer::-webkit-scrollbar{display:none}
+.pacer i{display:block;height:400px;visibility:hidden}
 .quiet{cursor:none}
 </style></head>
 <body><main>
@@ -44,35 +47,39 @@ main:after{content:"";position:absolute;inset:0;pointer-events:none;background:r
  <div class="tube"><canvas width="160" height="130" role="img" aria-label="Vault Zero. Arrow keys move and turn, Space fires. On a touch screen, drag to steer and tap to fire."></canvas></div>
  <a class="plush" href="https://github.com/schani/vault-zero" target="_blank" rel="noopener" draggable="false" aria-label="Vault Zero on GitHub"></a>
 </div>
+<div class="pacer" aria-hidden="true"><i></i></div>
 </main>
 <script type="text/plain" id="licenses">
 /* rights */
 </script>
-<script>
-(()=>{
+<script id="engine">
+function engine(){
 /* emulator */
 /* display */
+/* fast */
+/* console */
+/* engine */
+return {play,serve};
+}
+</script>
+<script>
+(()=>{
 const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const rom=unpack('ROM_BYTES');
-const board=new Board(Config.create({tvMode:0,frameStart:36,randomSeed:2,enableAudio:true,pcmAudio:true}),new Cartridge(rom));
-const output=board.getVideoOutput(),joystick=board.getJoystick0(),pcm=board.getPCMChannel();
-const w=output.getWidth(),h=output.getHeight(),canvas=document.querySelector('canvas');
-const rows=canvas.height,project=tube(canvas,w,rows);
-let paused=false,elapsed=0,prev=0,audio,mixer,nextAudio=0;
-output.setSurfaceFactory(()=>Surface.createFromArrayBuffer(w,h,new ArrayBuffer(4*w*h)));
-output.newFrame.addHandler(frame=>{
- const pixels=new Uint8ClampedArray(frame.getBuffer().buffer,17*w*4,rows*w*4);
- project(pixels);
-});
-pcm.setFrameBufferFactory(()=>new AudioOutput(new Float32Array(pcm.getFrameSize()),pcm.getSampleRate()));
-pcm.newFrame.addHandler(frame=>{
+const rom=unpack('ROM_BYTES'),odd=unpack('ODD_BYTES');
+const canvas=document.querySelector('canvas');
+let paused=false,audio,mixer,nextAudio=0,ask=()=>{},size;
+function sound(samples,rate){
  if(!audio||paused||audio.state!=='running')return;
- const rate=frame.getSampleRate(),b=audio.createBuffer(1,frame.getLength(),rate),node=audio.createBufferSource();
- b.copyToChannel(frame.getContent(),0);
+ const b=audio.createBuffer(1,samples.length,rate),node=audio.createBufferSource();
+ b.copyToChannel(samples,0);
  node.buffer=b;node.connect(mixer);
- if(nextAudio<audio.currentTime+.004||nextAudio>audio.currentTime+.16)nextAudio=audio.currentTime+.046;
- node.start(nextAudio);nextAudio+=b.duration;
-});
+ let lead=nextAudio-audio.currentTime;
+ if(lead<.004||lead>.16){lead=.06;nextAudio=audio.currentTime+lead}
+ // Follow the screen's clock instead of skipping when the two drift apart.
+ const speed=1+Math.max(-.004,Math.min(.004,(lead-.06)*.05));
+ node.playbackRate.value=speed;
+ node.start(nextAudio);nextAudio+=b.duration/speed;
+}
 function unlock(){
  if(!window.AudioContext)return;
  if(!audio){
@@ -85,7 +92,7 @@ function unlock(){
 const main=document.querySelector('main'),plush=document.querySelector('.plush');
 const held=new Map(),FIRE=16;
 const keyBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:FIRE,KeyW:1,KeyS:2,KeyA:4,KeyD:8,Enter:FIRE};
-let tap=0,pulse=0,lastTouch=-1e4,idleTimer;
+let lastTouch=-1e4,idleTimer;
 // Hide the mouse pointer while it rests.
 function wake(){
  main.classList.remove('quiet');
@@ -93,32 +100,34 @@ function wake(){
  idleTimer=setTimeout(()=>main.classList.add('quiet'),2400);
 }
 window.addEventListener('mousemove',wake);
-function press(id,bits){paused=false;unlock();held.set(id,bits);tap|=bits}
-function release(id){held.delete(id)}
+function tell(tapped=0,fire=false){ask('input',[...held.values()].reduce((a,b)=>a|b,0),tapped,fire)}
+function press(id,bits){paused=false;unlock();held.set(id,bits);tell(bits)}
+function release(id){if(held.delete(id))tell()}
+function drop(){held.clear();ask('clear')}
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.target===plush&&e.code==='Enter')return;
- if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat){held.clear();paused=!paused}return}
- if(e.code==='KeyR'){if(!e.repeat){paused=false;board.boot();board.resume()}return}
+ if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat){drop();paused=!paused}return}
+ if(e.code==='KeyR'){if(!e.repeat){paused=false;ask('reset')}return}
  const bit=keyBits[e.code]||keyBits['Key'+e.key.toUpperCase()]||keyBits[e.key]||(e.key===' '?FIRE:0);if(!bit)return;
  e.preventDefault();if(!e.repeat)press(e.code||e.key,bit);
 });
 window.addEventListener('keyup',e=>release(e.code||e.key));
-// A finger that drags is the stick. A finger that stays put is the fire button.
-const fingers=new Map(),reach=44,slack=14;
-const steering=()=>[...fingers.values()].some(f=>f.stick);
-function hold(id,f){clearTimeout(f.timer);f.fired=true;press(id,FIRE)}
+// The first finger is a direction pad centered where it lands. Resting there does nothing.
+// A tap or any further finger fires.
+const fingers=new Map(),inner=18,outer=24;
 function steer(id,f,e){
- let dx=e.clientX-f.x,dy=e.clientY-f.y,far=Math.hypot(dx,dy);
- if(!f.stick){
-   // Only one finger steers.
-   if(far<slack||steering())return;
-   f.stick=true;clearTimeout(f.timer);
+ const dx=e.clientX-f.x,dy=e.clientY-f.y,far=Math.hypot(dx,dy),old=f.bits;
+ let bits=0;
+ if(far>(old?inner:outer)){
+   f.moved=true;
+   // Favor straight moves over diagonals, and the current direction over a new one.
+   const on=(d,bit)=>d>far*(old&bit?.4:.52)?bit:0;
+   bits=on(-dy,1)|on(dy,2)|on(-dx,4)|on(dx,8);
  }
- // The center follows a long drag so that reversing responds at once.
- if(far>reach){f.x+=dx*(1-reach/far);f.y+=dy*(1-reach/far);dx*=reach/far;dy*=reach/far;far=reach}
- const near=Math.max(slack*.7,far*.4);
- press(id,(dy<-near?1:0)|(dy>near?2:0)|(dx<-near?4:0)|(dx>near?8:0));
+ if(bits===old)return;
+ f.bits=bits;
+ if(bits)press(id,bits);else release(id);
 }
 main.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'){
@@ -127,20 +136,19 @@ main.addEventListener('pointerdown',e=>{
  }
  // A thumb that lands on the plush in the middle of a fight should not open a page.
  if(e.target===plush&&!fingers.size&&performance.now()-lastTouch>1000)return;
- const f={x:e.clientX,y:e.clientY};
+ const f={x:e.clientX,y:e.clientY,at:performance.now(),bits:0,pad:![...fingers.values()].some(f=>f.pad)};
  fingers.set(e.pointerId,f);
- if(steering())hold(e.pointerId,f);
- else f.timer=setTimeout(()=>hold(e.pointerId,f),160);
+ if(!f.pad)press(e.pointerId,FIRE);
 });
 main.addEventListener('pointermove',e=>{
  const f=fingers.get(e.pointerId);
- if(f)steer(e.pointerId,f,e);
+ if(f?.pad)steer(e.pointerId,f,e);
 });
 function lift(e){
  const f=fingers.get(e.pointerId);
  if(f){
-   clearTimeout(f.timer);fingers.delete(e.pointerId);lastTouch=performance.now();
-   if(!f.stick&&!f.fired&&e.type==='pointerup'){paused=false;pulse=5}
+   fingers.delete(e.pointerId);lastTouch=performance.now();
+   if(f.pad&&!f.moved&&lastTouch-f.at<300&&e.type==='pointerup'){paused=false;tell(0,true)}
    // Safari starts audio only when a finger lifts.
    unlock();
  }
@@ -154,27 +162,58 @@ main.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('gesturestart',e=>e.preventDefault());
 // Freeze the console while the page is in the background.
 function leave(){
- fingers.forEach(f=>clearTimeout(f.timer));
- fingers.clear();held.clear();tap=pulse=0;paused=true;
+ fingers.clear();drop();paused=true;
 }
 function enter(){if(!document.hidden)paused=false}
 window.addEventListener('blur',leave);
 window.addEventListener('focus',enter);
 document.addEventListener('visibilitychange',()=>document.hidden?leave():enter());
+// An iPhone only refreshes at 120 Hz while something scrolls, so scroll something invisible.
+const pacer=document.querySelector('.pacer');
+let paced=0;
+function pace(now){
+ if(!apple||!held.size||now-paced<250)return;
+ paced=now;
+ pacer.scrollTo({top:pacer.scrollTop<100?200:0,behavior:'smooth'});
+}
 function loop(now){
- elapsed=Math.min(90,elapsed+now-(prev||now));prev=now;
- if(paused)elapsed=0;
- while(elapsed>=1000/60){
-   elapsed-=1000/60;
-   const cmd=[...held.values()].reduce((a,b)=>a|b,tap|(pulse&&FIRE));
-   tap=0;pulse=Math.max(0,pulse-1);
-   ['Up','Down','Left','Right','Fire'].forEach((b,i)=>joystick['get'+b]().toggle(!!(cmd&(1<<i))));
-   board.tick(262*228);
- }
+ if(!paused){ask('tick',now);pace(now)}
  requestAnimationFrame(loop);
 }
-board.boot();board.resume();
-requestAnimationFrame(loop);
+new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect,scale=Math.min(devicePixelRatio,2048/width);
+ size=[Math.round(width*scale),Math.round(height*scale)];
+ ask('size',...size);
+}).observe(canvas);
+// Play in a worker, so that nothing on the page can hold up a frame. Older browsers play right here.
+const apple=/^Apple/.test(navigator.vendor)&&navigator.maxTouchPoints>1;
+function here(){
+ const game=engine().play(canvas,rom,odd,false,sound);
+ ask=(name,...a)=>game[name](...a);
+ if(size)ask('size',...size);
+}
+function start(){
+ if(!canvas.transferControlToOffscreen)return here();
+ const source=document.querySelector('#engine').textContent+'\nengine().serve()';
+ const worker=new Worker(URL.createObjectURL(new Blob([source],{type:'text/javascript'})));
+ let behind=0;
+ worker.onerror=here;
+ worker.onmessage=({data:[name,...a]})=>{
+   if(name==='sound')sound(...a);
+   if(name==='ticked')behind--;
+   if(name==='refused')here();
+   if(name!=='ready')return;
+   worker.onerror=null;
+   const screen=canvas.transferControlToOffscreen();
+   worker.postMessage(['start',screen,rom,odd,/^Apple/.test(navigator.vendor)],[screen]);
+   ask=(name,...a)=>{
+     if(name==='tick'){if(behind>1)return;behind++}
+     worker.postMessage([name,...a]);
+   };
+   if(size)ask('size',...size);
+ };
+}
+requestAnimationFrame(()=>{start();requestAnimationFrame(loop)});
 })();
 </script>
 </body></html>
