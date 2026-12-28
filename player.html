@@ -1,72 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VAULT ZERO / Afterglow • Atari 2600</title>
+<title>Vault Zero • Atari 2600</title>
 <style>
-*{box-sizing:border-box}html{background:#101115;color:#f1eada;color-scheme:dark;font:15px/1.5 system-ui,sans-serif}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 30%,#232329,transparent 65%)}
-main{width:min(1190px,94vw);padding:24px 0}
-header,footer,.options,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{padding-bottom:17px;border-bottom:1px solid #48474a;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:13px}
-.logo{display:flex;gap:4px;transform:skewX(-19deg);margin:0 5px}.logo i{background:#e44b39;width:10px;height:31px}.logo i+i{background:#ff9f40}.logo i+i+i{background:#ffe08d}
-h1,h2,p{margin:0}h1{font-size:clamp(26px,3.2vw,44px);font-weight:950;letter-spacing:-.06em;line-height:1}.accent{color:#ff9e40}
-small,.micro,button,kbd,footer,h2{font:600 12px/1.35 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.065em}
-small,.micro,footer{color:#aca9a7}small{text-align:right}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;align-items:center;gap:36px}
-.monitor{background:#060609;border:1px solid #47474c;box-shadow:0 10px 30px #0004,inset 0 0 0 5px #1d1e22;border-radius:11px;padding:clamp(12px,2vw,23px)}
-canvas{display:block;width:100%;aspect-ratio:1.72/1;image-rendering:pixelated;background:#000}
-.options{margin-top:14px;justify-content:flex-start;flex-wrap:wrap}.options button:last-child{margin-left:auto}
-button,kbd{background:#24252a;color:#dedbd4;border:1px solid #515257;border-radius:5px;padding:10px 12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-button:hover,button.on,button:focus-visible{color:#fff;border-color:#ff9e40;background:#363237}
-button:active{transform:translateY(1px)}button:focus-visible{outline:1px solid #ff9e40;outline-offset:3px}
-button.primary{background:#ff9e40;border-color:#ffba76;color:#171417;font-weight:bold;box-shadow:0 3px #a34e21}
-button.primary.on,button.primary:active{background:#ffc177}
-h2{color:#ffb262;margin-bottom:8px;font-size:13px;letter-spacing:.14em}
-.route{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-.route i{flex:1;height:9px;background:linear-gradient(to right,#5c88d8 20%,#5ebc9a 20% 40%,#6cc66c 40% 60%,#ca9352 60% 80%,#e26666 80%)}
-aside p{color:#ccc9c6;font-size:15px;line-height:1.5;margin-bottom:15px}
-.row{border-top:1px solid #39393f;padding:9px 0;font-size:14px}
-kbd{display:inline-block;pointer-events:none;padding:3px 7px;text-align:center;min-width:26px}
-.pad{display:grid;grid-template-columns:repeat(3,42px) 1fr;gap:6px;margin-top:18px}
-.pad button{font-size:18px;padding:10px 0}.pad .primary{grid-column:4;grid-row:1/3;font-size:16px;margin-left:7px}
-.up{grid-column:2}.pad button:not(.primary,.up){grid-row:2}.legend{margin:14px 0 0;font-size:13px;line-height:1.65}
-footer{border-top:1px solid #424348;padding-top:16px;margin-top:25px;font-size:11px;flex-wrap:wrap}
-#status{color:#86d7cc}#status:before{content:'● ';font-size:11px}
-@media(max-width:950px){section{grid-template-columns:1fr;gap:23px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center}.pad{margin:0;grid-row:1;grid-column:2}.keys{display:none}.legend{margin:0;grid-column:1/-1}.options{gap:6px}button{padding:8px;font-size:11px}main{max-width:740px}}
-@media(max-width:600px){header{margin-bottom:12px}main{padding:14px 0}small{font-size:10px}.logo i{height:21px;width:6px}.brand{gap:7px}aside{display:flex;flex-direction:column;align-items:stretch;gap:13px}.pad{grid-template-columns:repeat(3,1fr) 1.6fr;order:-1;gap:8px}.pad button{padding:15px 0}.legend,aside p{margin:0;font-size:14px}.options button:last-child{margin-left:0}footer{margin-top:16px}}
-@media(min-width:951px) and (max-height:800px){
- main{width:min(93vw,max(860px,calc((100svh - 199px)*1.72 + 312px)));padding:12px 0}
- .monitor{padding:13px}header{margin-bottom:14px;padding-bottom:12px}
- footer{margin-top:14px;padding-top:10px}h1{font-size:32px}.options{margin-top:10px}
- aside p{font-size:14px;margin-bottom:10px}.row{padding:6px 0}.pad{margin-top:9px}.legend{margin:9px 0 0}
+*{box-sizing:border-box}
+html{background:#110a06;color:#fff2dc;color-scheme:dark;font:15px/1.45 system-ui,sans-serif}
+body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+main{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
+/* The glass is centered at (722,474) in Room and (480,768) in Tall. */
+.room{
+ --glass:clamp(85dvh,47vw,92dvh);
+ position:absolute;left:calc(50% + clamp(0px,12vw - 16dvh,3.5vw));top:clamp(40%,31dvh + 9vw,45.5%);
+ width:calc(min(var(--glass),var(--limit,100vw))*1536/540);aspect-ratio:3/2;
+ transform:translate(-47.0052%,-46.2891%);background:center/100% 100% url(Room.webp);
 }
-@media(min-width:951px) and (max-height:620px){.row{padding:3px 0}.route,aside p{margin-bottom:7px}footer{margin-top:8px;padding-top:8px}}
+.tube{position:absolute;left:29.4271%;top:26.3672%;width:35.15625%;height:39.84375%;mix-blend-mode:screen;cursor:crosshair;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.flat{border-radius:10% / 12%;overflow:hidden}
+.flat:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#0000 50%,#0009),repeating-linear-gradient(#0002,#0000 3px)}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#16080100 42%,#12090655 98%)}
+@media(max-aspect-ratio:6/5){
+ .room{--glass:min(88vw,85dvh);background-image:url(Tall.webp);aspect-ratio:2/3;transform:translate(-46.875%,-50%)}
+ .tube{left:29.296875%;top:41.14583%;height:17.70833%}
+}
+@media(min-aspect-ratio:9/4){.room{left:50%;mask-image:linear-gradient(90deg,transparent,black 5% 95%,transparent)}}
+@media(max-aspect-ratio:1/3){.room{mask-image:linear-gradient(transparent,black 6% 94%,transparent)}}
+.closeup .room{--glass:min(96vw,115dvh);top:min(46%,35dvh + 12vw);left:50%}
+button,kbd{color:inherit;border:0;background:none;font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0;min-width:42px;min-height:42px;border-radius:6px;cursor:pointer;touch-action:none}
+button:hover,button:focus-visible,button.on{background:#fff1dd23;color:white}
+button:focus-visible{outline:2px solid #ffc16f}
+button:active{transform:translateY(1px)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button[aria-pressed=false] .alt,button[aria-pressed=true] .normal{display:none}
+footer,.hints,nav,.pad{display:flex;align-items:center}
+footer{position:absolute;z-index:1;bottom:0;left:0;right:0;justify-content:space-between;
+ padding:55px max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));
+ background:linear-gradient(transparent,#100906cc 68%,#0c0705ec);font-size:13px;font-weight:550;transition:opacity .25s;pointer-events:none}
+nav{gap:3px;pointer-events:auto}
+#watch{padding:0 12px;margin:0 5px}
+.divider{height:19px;width:1px;background:#ffebca55;margin:0 7px}
+.hints{gap:8px;text-shadow:0 1px 4px #000}
+.hints span+span,.hints span+kbd{margin-left:12px}
+kbd{font:600 12px/1.2 ui-monospace,monospace;display:inline-block;text-align:center;padding:4px 6px;min-width:24px;border:1px solid #fff1da80;border-radius:4px;background:#130b0766;box-shadow:0 1px #fff1da55}
+.hints kbd+kbd{margin-left:-5px}
+@media(hover:hover){.quiet footer:not(:hover,:focus-within){opacity:0}}
+.quiet{cursor:none}.quiet .tube{cursor:none}
+#status{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);font:600 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#160c06db;padding:7px 14px;border-radius:4px}
+#status:empty{display:none}
+.pad{display:none;position:absolute;z-index:2;pointer-events:none;justify-content:space-between;left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));bottom:max(11dvh,82px)}
+.pad div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pad button{pointer-events:auto;background:#201711e8;border:1px solid #ffe2ba61;box-shadow:inset 0 -4px 0 #0806048f,0 4px 10px #0006;width:clamp(46px,13vw,68px);aspect-ratio:1;font-size:21px}
+.pad .up{grid-column:2}.pad div button:not(.up){grid-row:2}
+.pad .primary{background:#bb361b;border-radius:50%;width:clamp(72px,21vw,98px);font:bold 15px system-ui;letter-spacing:.1em}
+.pad button.on,.pad button:active{background:#ffad58;color:#281000}
+.show-pad .pad{display:flex}.show-pad .hints{visibility:hidden}
+@media(max-width:920px){.hints{display:none}footer{justify-content:flex-end;padding-inline:10px}#status{left:18px;transform:none}}
+@media(max-width:540px){footer{justify-content:center;padding-inline:0}#status{left:50%;bottom:calc(100% - 45px);transform:translateX(-50%)}}
+@media(max-width:440px){nav{gap:0}#watch{margin:0;padding:0 6px}#watch span,.divider{display:none}button{min-width:40px}}
+@media(orientation:landscape){.pad{bottom:65px;left:2vw;right:2vw}.pad button{width:clamp(42px,5vw,56px)}.pad .primary{width:68px}}
+@media(max-height:540px){footer{padding-block:18px max(2px,env(safe-area-inset-bottom))}.room{top:44.5%}#status{bottom:9px}}
+@media(max-height:540px) and (max-width:540px){#status{bottom:auto;top:6px;position:fixed}}
+/* Reserve space under the glass when the joystick won't fit beside it. */
+@media(max-aspect-ratio:3/2){
+ .show-pad .room{
+  --available:calc(100dvh - 78px - 2 * clamp(42px,5vw,56px));
+  --limit:calc(1.25 * var(--available));
+  top:min(40%,var(--available) / 2);
+ }
+}
+@media(orientation:portrait){
+ .show-pad .room{--available:calc(100dvh - max(11dvh,82px) - 2 * clamp(46px,13vw,68px) - 12px)}
+}
+@media(orientation:landscape) and (min-aspect-ratio:3/2){
+ .show-pad.closeup .room{--limit:calc(96vw - 6 * clamp(42px,5vw,56px) - 18px)}
+}
+dialog{color:#fff2dc;background:#211812;padding:26px;border:1px solid #ffe2ba50;border-radius:10px;width:min(410px,94vw);max-height:92dvh;box-shadow:0 12px 56px #000b}
+dialog::backdrop{background:#0e0804a8;backdrop-filter:blur(6px)}
+h1{font-size:24px;letter-spacing:-.04em;margin:0}
+h1 i{display:inline-block;width:6px;height:17px;background:#e64f26;box-shadow:9px 0 #ff9d36,18px 0 #ffdd84;transform:skew(-18deg);margin:0 30px 0 4px}
+#dismiss{position:absolute;right:14px;top:14px}
+p{color:#e3cdb9;margin:13px 0;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid #ffffff25;font-size:14px}
+#padToggle{font-size:14px;color:#ffbe75;width:100%;border:1px solid #ffbe7566;margin-top:10px}
 </style></head>
 <body><main>
-<header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><h1>VAULT <span class="accent">ZERO</span></h1></div><small>Afterglow<br>Atari 2600 &nbsp; / &nbsp; NTSC</small></header>
-<section><div>
-<div class="monitor"><canvas width="160" height="120" aria-label="Vault Zero cartridge display"></canvas></div>
-<div class="options">
-<button id="sound">Sound on</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="watch">Watch run</button>
-</div></div>
-<aside>
-<div><h2>Four floors to freedom</h2>
-<div class="micro route"><span>Start</span><i></i><span>Deeper</span></div>
-<p>All three paths turn red at the end. Find the key, then take the lift. One path ends at a lone sentry.</p>
-<p>Move when a sentry fires. A red flash means you took a hit.</p></div>
-<div class="keys">
-<div class="row">Move <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
-<div class="row">Turn <span><kbd>←</kbd> <kbd>→</kbd></span></div>
-<div class="row">Start / shoot / retry <kbd>Space</kbd></div>
-<div class="row">Pause <kbd>P</kbd></div>
+<div class="room">
+ <div class="tube" data-bit="16"><canvas width="160" height="130" aria-label="Vault Zero cartridge display"></canvas></div>
 </div>
-<div class="pad" aria-label="Joystick">
-<button class="up" data-bit="1" aria-label="Forward">↑</button>
-<button data-bit="4" aria-label="Turn left">←</button><button data-bit="2" aria-label="Reverse">↓</button><button data-bit="8" aria-label="Turn right">→</button><button class="primary" data-bit="16">Fire</button>
+<div class="pad" role="group" aria-label="Joystick">
+ <div><button class="up" data-bit="1" aria-label="Forward">↑</button>
+ <button data-bit="4" aria-label="Turn left">←</button><button data-bit="2" aria-label="Reverse">↓</button><button data-bit="8" aria-label="Turn right">→</button></div>
+ <button class="primary" data-bit="16">FIRE</button>
 </div>
-<p class="legend">Red bars show health. Gold ticks count sentries. Hold Fire for automatic shots.</p>
-</aside></section>
-<footer><span id="status">Starting</span><span>64 KiB EF &nbsp; / &nbsp; 128 B RAM &nbsp; / &nbsp; 6502.ts</span></footer>
+<footer>
+ <div class="hints"><span><kbd>↑</kbd> <kbd>↓</kbd></span>Move <span><kbd>←</kbd> <kbd>→</kbd></span>Turn <kbd>SPACE</kbd> Start / fire</div>
+ <span id="status" role="status"></span>
+ <nav aria-label="Player">
+ <button id="sound" aria-label="Mute" title="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="normal" d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="alt" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="pause" aria-label="Pause" title="Pause (P)" aria-pressed="false"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path class="normal" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="alt" d="M6 3v18l14-9z"/></svg></button>
+ <button id="reset" aria-label="Reset" title="Reset (R)"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.2 7M4 4v6h6"/></svg></button>
+ <button id="watch" title="Watch run"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg><span>Watch run</span></button>
+ <i class="divider"></i>
+ <button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.6 2.6 0 1 1 4.3 2c-1.2 1-1.7 1.3-1.7 2.5M12 17h.01"/></svg></button>
+ <button id="zoom" aria-label="Zoom in" title="Zoom in (Z)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6"/><path class="normal" d="M10.5 7.5v6"/></svg></button>
+ <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg></button>
+ </nav>
+</footer>
+<dialog id="guide" aria-labelledby="name">
+ <h1 id="name"><i></i>VAULT ZERO</h1>
+ <button id="dismiss" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <p>Escape four floors. Find the key, then take the lift. Each branch runs from blue to red. Follow cooler colors back to the junction.</p>
+ <p>Hold fire to shoot. Move when a sentry charges. A red flash costs one health bar. Gold ticks count sentries.</p>
+ <div class="row">Move <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+ <div class="row">Turn <span><kbd>←</kbd> <kbd>→</kbd></span></div>
+ <div class="row">Start / fire / retry <kbd>Space</kbd></div>
+ <div class="row">Pause <kbd>P</kbd></div>
+ <div class="row">Zoom <kbd>Z</kbd></div>
+ <button id="padToggle">Show joystick</button>
+</dialog>
 </main>
 <script type="text/plain" id="licenses">
 /* rights */
@@ -74,17 +126,19 @@ footer{border-top:1px solid #424348;padding-top:16px;margin-top:25px;font-size:1
 <script>
 (()=>{
 /* emulator */
+/* display */
 const byId=id=>document.getElementById(id);
 const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const rom=unpack('ROM_BYTES'),tape=unpack('REPLAY_BYTES');
 const board=new Board(Config.create({tvMode:0,frameStart:36,randomSeed:2,enableAudio:true,pcmAudio:true}),new Cartridge(rom));
 const output=board.getVideoOutput(),joystick=board.getJoystick0(),pcm=board.getPCMChannel();
-const w=output.getWidth(),h=output.getHeight(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const w=output.getWidth(),h=output.getHeight(),canvas=document.querySelector('canvas');
+const rows=canvas.height,project=tube(canvas,w,rows);
 let paused=false,watch=false,sound=true,elapsed=0,prev=0,audio,mixer,nextAudio=0,cursor=0;
 output.setSurfaceFactory(()=>Surface.createFromArrayBuffer(w,h,new ArrayBuffer(4*w*h)));
 output.newFrame.addHandler(frame=>{
- const pixels=new Uint8ClampedArray(display(frame.getBuffer()).buffer);
- ctx.putImageData(new ImageData(pixels,w,120),0,0);
+ const pixels=new Uint8ClampedArray(frame.getBuffer().buffer,17*w*4,rows*w*4);
+ project(pixels);
 });
 pcm.setFrameBufferFactory(()=>new AudioOutput(new Float32Array(pcm.getFrameSize()),pcm.getSampleRate()));
 pcm.newFrame.addHandler(frame=>{
@@ -111,12 +165,59 @@ function highlight(){
  const active=[...held.values()];
  buttons.forEach(b=>b.classList.toggle('on',active.includes(+b.dataset.bit)));
 }
-function report(){
- byId('status').textContent=paused?'Paused':watch?'Joystick replay':'Live cartridge';
- byId('watch').textContent=watch?'Take over':'Watch run';
- byId('pause').textContent=paused?'Resume':'Pause';
+const main=document.querySelector('main'),guide=byId('guide');
+let idleTimer,playing=false;
+function wake(){
+ main.classList.remove('quiet');
+ clearTimeout(idleTimer);
+ if(playing&&!paused&&!guide.open)idleTimer=setTimeout(()=>main.classList.add('quiet'),2400);
 }
+function toggleLabel(id,on,label,key=''){
+ const b=byId(id);
+ b.setAttribute('aria-pressed',on);
+ b.setAttribute('aria-label',label);
+ b.title=label+key;
+}
+function report(){
+ byId('status').textContent=paused?'Paused':watch?'Replay':'';
+ const label=watch?'Take over':'Watch run';
+ byId('watch').querySelector('span').textContent=label;
+ byId('watch').title=label;
+ byId('watch').setAttribute('aria-label',label);
+ toggleLabel('pause',paused,paused?'Resume':'Pause',' (P)');
+ wake();
+}
+function showPad(on){
+ main.classList.toggle('show-pad',on);
+ byId('padToggle').textContent=on?'Hide joystick':'Show joystick';
+}
+showPad(matchMedia('(pointer:coarse)').matches);
+byId('padToggle').onclick=()=>showPad(!main.classList.contains('show-pad'));
+byId('zoom').onclick=()=>{
+ const on=main.classList.toggle('closeup');
+ toggleLabel('zoom',on,on?'Zoom out':'Zoom in',' (Z)');
+};
+if(document.fullscreenEnabled){
+ byId('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():main.requestFullscreen();
+ document.addEventListener('fullscreenchange',()=>{
+   const on=!!document.fullscreenElement;
+   toggleLabel('full',on,on?'Exit full screen':'Full screen');
+ });
+}else byId('full').remove();
+let resumeAfterGuide=false;
+byId('help').onclick=()=>{
+ resumeAfterGuide=!paused;
+ if(resumeAfterGuide)pause();
+ guide.showModal();
+};
+byId('dismiss').onclick=()=>guide.close();
+guide.onclose=()=>{if(resumeAfterGuide)pause()};
+window.addEventListener('pointermove',wake);
+window.addEventListener('pointerdown',wake);
+window.addEventListener('focusin',wake);
+document.querySelector('nav').onmousedown=e=>e.preventDefault();
 function press(id,bit){
+ if(!playing&&bit===16){playing=true;wake()}
  unlock();if(paused||watch){paused=false;watch=false;report()}
  held.set(id,bit);tap|=bit;highlight();
 }
@@ -124,7 +225,7 @@ function release(id){held.delete(id);highlight()}
 function clear(){held.clear();tap=0;highlight()}
 function pause(){paused=!paused;clear();report();if(!paused)unlock()}
 function reset(play){
- clear();cursor=0;paused=false;watch=play;
+ clear();cursor=0;paused=false;watch=playing=play;
  board.boot();board.resume();report();if(play)unlock();
 }
 buttons.forEach(b=>{
@@ -135,7 +236,9 @@ buttons.forEach(b=>{
  b.onclick=e=>{if(!e.detail){press('click',+b.dataset.bit);release('click')}};
 });
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(guide.open||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='KeyZ'){if(!e.repeat)byId('zoom').click();return}
+ if(e.target.matches('button:focus-visible')&&(e.code==='Enter'||e.code==='Space'))return;
  if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause();return}
  if(e.code==='KeyR'){if(!e.repeat)reset(false);return}
  const bit=keyBits[e.code]||keyBits['Key'+e.key.toUpperCase()]||keyBits[e.key]||(e.key===' '?16:0);if(!bit)return;
@@ -146,7 +249,7 @@ window.addEventListener('blur',()=>{clear();if(cursor>0&&!paused)pause()});
 byId('watch').onclick=()=>{if(watch){watch=false;paused=false;report()}else reset(true)};
 byId('pause').onclick=pause;
 byId('reset').onclick=()=>reset(false);
-byId('sound').onclick=()=>{sound=!sound;byId('sound').textContent=sound?'Sound on':'Sound off';if(sound)unlock();if(mixer)mixer.gain.value=sound ? .46 : 0};
+byId('sound').onclick=()=>{sound=!sound;toggleLabel('sound',!sound,sound?'Mute':'Unmute');if(sound)unlock();if(mixer)mixer.gain.value=sound ? .46 : 0};
 function loop(now){
  elapsed=Math.min(90,elapsed+now-(prev||now));prev=now;
  if(paused)elapsed=0;

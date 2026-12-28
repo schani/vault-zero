@@ -15,7 +15,7 @@ const modules=files.map(file=>{
  });
  return 'function(module,exports){\n'+js+'\n}';
 });
-const source=fs.readFileSync('display.cjs','utf8').split('module.exports=')[0]+'\nconst modules=['+modules.join(',\n')+'],cache=[];\n'+
+const source='const modules=['+modules.join(',\n')+'],cache=[];\n'+
  'function load(i){if(!cache[i]){const m=cache[i]={exports:{}};modules[i](m,m.exports)}return cache[i].exports}\n'+
  'const [Board,Config,Cartridge,Surface,AudioOutput]='+JSON.stringify(roots.map(index))+'.map(i=>load(i).default);';
 const notices=['6502.ts/LICENSE.md','microevent.ts/LICENSE','tslib/LICENSE.txt'].map(name=>{
@@ -26,5 +26,8 @@ const notices=['6502.ts/LICENSE.md','microevent.ts/LICENSE','tslib/LICENSE.txt']
 const base64=file=>fs.readFileSync(file).toString('base64');
 const page=fs.readFileSync('player.html','utf8').replace('/* emulator */',()=>source.replaceAll('</script','<\\/script'))
  .replace('/* rights */',()=>notices.join('\n'))
+ .replace('/* display */',()=>fs.readFileSync('crt.js','utf8'))
+ .replace('Room.webp','data:image/webp;base64,'+base64('Room.webp'))
+ .replace('Tall.webp','data:image/webp;base64,'+base64('Tall.webp'))
  .replace('ROM_BYTES',base64('VaultZero-NTSC.bin')).replace('REPLAY_BYTES',base64('out/NTSC.joy'));
 fs.writeFileSync('Play.html',page);

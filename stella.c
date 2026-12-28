@@ -3,41 +3,35 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <string.h>
-static int frame,buttons,checked;
+static int frame,buttons,checked,all;
 static FILE *out;
 static bool env(unsigned cmd, void *data){return cmd==RETRO_ENVIRONMENT_SET_PIXEL_FORMAT;}
 static void video(const void *data,unsigned w,unsigned h,size_t pitch){
   if(!frame)fprintf(stderr,"Display %ux%u\n",w,h);
   if(data && w==160 && (h==228 || h==274)){
-    const int top=h==228?42:62,lines=5;
+    const int top=h==228?50:66;
     const unsigned char *pic=data;
-    const unsigned char *hud=pic+(top+21*lines+1)*pitch;
-    // A solid, colored separator identifies the gameplay screen.
+    const unsigned char *hud=pic+(top+92)*pitch;
+    // The rail spans the entire picture below the viewport.
     if(memcmp(pic,hud,4) && !memcmp(hud,hud+4,4*(w-1))){
       const unsigned char *sky=pic+(top-1)*pitch;
       assert(!memcmp(sky,sky+4,4*(w-1)));
-      // Unobscured columns have identical paint and lighting above
-      // and below the horizon. Only the floor uses a different background.
-      for(int y=0;y<10;y++){
-        const unsigned char *a=pic+(top+y*lines)*pitch;
-        const unsigned char *b=pic+(top+(20-y)*lines)*pitch;
-        for(unsigned x=0;x<w;x++,a+=4,b+=4){
-          int spriteA=1,spriteB=1,diff=0;
-          for(int j=0;j<lines;j++){
-            spriteA &= !memcmp(a,a+j*pitch,4);
-            spriteB &= !memcmp(b,b+j*pitch,4);
-            if(j!=2)diff |= memcmp(a+j*pitch,b+j*pitch,4);
-          }
-          if(diff && !spriteA && !spriteB){
-            fprintf(stderr,"Mismatch at frame %d, row %d, pixel %u\n",frame,y,x);
-            abort();
-          }
-        }
+      int line=top;
+      for(int y=0;y<20;y++){
+        int band=y<10?y:19-y;
+        if((band>=1 && band<=4) || band==6){line+=4;continue;}
+        // Only the eight-pixel missile can change during the two-line band.
+        const unsigned char *a=pic+line*pitch;
+        line+=5;
+        unsigned changed=0;
+        for(unsigned x=0;x<w;x++)
+          if(memcmp(a+4*x,a+pitch+4*x,4))changed++;
+        assert(!changed || (y>=7 && y<=12 && changed<=8));
       }
       checked++;
     }
   }
-  if(data && frame%60==25)for(unsigned y=0;y<h;y++)fwrite((char*)data+y*pitch,4,w,out);
+  if(data && (all || frame%60==25))for(unsigned y=0;y<h;y++)fwrite((char*)data+y*pitch,4,w,out);
   frame++;
 }
 static void sample(int16_t a,int16_t b){}
@@ -55,7 +49,8 @@ static int16_t input(unsigned port,unsigned device,unsigned idx,unsigned id){
  }
 }
 int main(int argc,char**argv){
- if(argc!=4)return 1;
+ all=argc==5 && !strcmp(argv[4],"all");
+ if(argc!=4 && !all)return 1;
  FILE *f=fopen(argv[1],"rb"),*tape=fopen(argv[2],"rb");
  out=fopen(argv[3],"wb");
  if(!f||!out||!tape)return 1;
@@ -72,5 +67,5 @@ int main(int argc,char**argv){
  fprintf(stderr,"Checked %d gameplay frames\n",checked);
  int won=ram && ram[106]==3 && ram[98]==4;
  fclose(out);fclose(tape);
- retro_unload_game();retro_deinit();return won?0:3;
+ retro_unload_game();retro_deinit();return won && checked>frame-200?0:3;
 }
