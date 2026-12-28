@@ -12,22 +12,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23110a06' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23e0b040' d='M5 2h6v2h1v3h1v7H3V7h1V4h1zm1 2v3h4V4zm1 5v3h2V9z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
-html{background:#110a06;color:#fff2dc;color-scheme:dark;font:15px/1.45 system-ui,sans-serif}
-body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
-main{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
+html{background:#110a06;color-scheme:dark}
+body{margin:0;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+main{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;touch-action:none}
 /* The glass is centered at (722,474) in Room and (480,768) in Tall. */
 .room{
  --glass:clamp(85dvh,47vw,92dvh);
  position:absolute;left:calc(50% + clamp(0px,12vw - 16dvh,3.5vw));top:clamp(40%,31dvh + 9vw,45.5%);
- width:calc(min(var(--glass),var(--limit,100vw))*1536/540);aspect-ratio:3/2;
+ width:calc(min(var(--glass),100vw)*1536/540);aspect-ratio:3/2;
  transform:translate(-47.0052%,-46.2891%);background:center/100% 100% url(Room.webp);
 }
-.tube{position:absolute;left:29.4271%;top:26.3672%;width:35.15625%;height:39.84375%;mix-blend-mode:screen;cursor:crosshair;touch-action:none}
+.tube{position:absolute;left:29.4271%;top:26.3672%;width:35.15625%;height:39.84375%;mix-blend-mode:screen}
 /* The plush sits at (1011,564)-(1193,759) in Room and (519,955)-(670,1087) in Tall. */
-.plush{position:absolute;left:65.82%;top:55.08%;width:11.85%;height:19.04%;border-radius:30%;touch-action:manipulation}
+.plush{position:absolute;left:65.82%;top:55.08%;width:11.85%;height:19.04%;border-radius:30%;-webkit-user-drag:none}
 .plush:focus-visible{outline:2px solid #ffc16f}
-.plush span{position:absolute;left:50%;bottom:101%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:550;color:#fff2dc;background:#160c06db;padding:6px 11px;border-radius:4px;opacity:0;transition:opacity .15s;pointer-events:none}
-.plush:hover span,.plush:focus-visible span{opacity:1}
 canvas{display:block;width:100%;height:100%}
 .flat{border-radius:10% / 12%;overflow:hidden}
 .flat:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#0000 50%,#0009),repeating-linear-gradient(#0002,#0000 3px)}
@@ -39,103 +37,13 @@ main:after{content:"";position:absolute;inset:0;pointer-events:none;background:r
 }
 @media(min-aspect-ratio:9/4){.room{left:50%;mask-image:linear-gradient(90deg,transparent,black 5% 95%,transparent)}}
 @media(max-aspect-ratio:1/3){.room{mask-image:linear-gradient(transparent,black 6% 94%,transparent)}}
-.closeup .room{--glass:min(96vw,115dvh);top:min(46%,35dvh + 12vw);left:50%}
-button,kbd{color:inherit;border:0;background:none;font:inherit}
-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0;min-width:42px;min-height:42px;border-radius:6px;cursor:pointer;touch-action:none}
-button:hover,button:focus-visible,button.on{background:#fff1dd23;color:white}
-button:focus-visible{outline:2px solid #ffc16f}
-button:active{transform:translateY(1px)}
-svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-button[aria-pressed=false] .alt,button[aria-pressed=true] .normal{display:none}
-footer,.hints,nav,.pad{display:flex;align-items:center}
-footer{position:absolute;z-index:1;bottom:0;left:0;right:0;justify-content:space-between;
- padding:55px max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));
- background:linear-gradient(transparent,#100906cc 68%,#0c0705ec);font-size:13px;font-weight:550;transition:opacity .25s;pointer-events:none}
-nav{gap:3px;pointer-events:auto}
-#watch{padding:0 12px;margin:0 5px}
-.divider{height:19px;width:1px;background:#ffebca55;margin:0 7px}
-.hints{gap:8px;text-shadow:0 1px 4px #000}
-.hints span+span,.hints span+kbd{margin-left:12px}
-kbd{font:600 12px/1.2 ui-monospace,monospace;display:inline-block;text-align:center;padding:4px 6px;min-width:24px;border:1px solid #fff1da80;border-radius:4px;background:#130b0766;box-shadow:0 1px #fff1da55}
-.hints kbd+kbd{margin-left:-5px}
-@media(hover:hover){.quiet footer:not(:hover,:focus-within){opacity:0}}
-.quiet{cursor:none}.quiet .tube{cursor:none}
-#status{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);font:600 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#160c06db;padding:7px 14px;border-radius:4px}
-#status:empty{display:none}
-.pad{display:none;position:absolute;z-index:2;pointer-events:none;justify-content:space-between;left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));bottom:max(11dvh,82px)}
-.pad div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.pad button{pointer-events:auto;background:#201711e8;border:1px solid #ffe2ba61;box-shadow:inset 0 -4px 0 #0806048f,0 4px 10px #0006;width:clamp(46px,13vw,68px);aspect-ratio:1;font-size:21px}
-.pad .up{grid-column:2}.pad div button:not(.up){grid-row:2}
-.pad .primary{background:#bb361b;border-radius:50%;width:clamp(72px,21vw,98px);font:bold 15px system-ui;letter-spacing:.1em}
-.pad button.on,.pad button:active{background:#ffad58;color:#281000}
-.show-pad .pad{display:flex}.show-pad .hints{visibility:hidden}
-@media(max-width:920px){.hints{display:none}footer{justify-content:flex-end;padding-inline:10px}#status{left:18px;transform:none}}
-@media(max-width:540px){footer{justify-content:center;padding-inline:0}#status{left:50%;bottom:calc(100% - 45px);transform:translateX(-50%)}}
-@media(max-width:440px){nav{gap:0}#watch{margin:0;padding:0 6px}#watch span,.divider{display:none}button{min-width:40px}}
-@media(orientation:landscape){.pad{bottom:65px;left:2vw;right:2vw}.pad button{width:clamp(42px,5vw,56px)}.pad .primary{width:68px}}
-@media(max-height:540px){footer{padding-block:18px max(2px,env(safe-area-inset-bottom))}.room{top:44.5%}#status{bottom:9px}}
-@media(max-height:540px) and (max-width:540px){#status{bottom:auto;top:6px;position:fixed}}
-/* Reserve space under the glass when the joystick won't fit beside it. */
-@media(max-aspect-ratio:3/2){
- .show-pad .room{
-  --available:calc(100dvh - 78px - 2 * clamp(42px,5vw,56px));
-  --limit:calc(1.25 * var(--available));
-  top:min(40%,var(--available) / 2);
- }
-}
-@media(orientation:portrait){
- .show-pad .room{--available:calc(100dvh - max(11dvh,82px) - 2 * clamp(46px,13vw,68px) - 12px)}
-}
-@media(orientation:landscape) and (min-aspect-ratio:3/2){
- .show-pad.closeup .room{--limit:calc(96vw - 6 * clamp(42px,5vw,56px) - 18px)}
-}
-dialog{color:#fff2dc;background:#211812;padding:26px;border:1px solid #ffe2ba50;border-radius:10px;width:min(410px,94vw);max-height:92dvh;box-shadow:0 12px 56px #000b}
-dialog::backdrop{background:#0e0804a8;backdrop-filter:blur(6px)}
-h1{font-size:24px;letter-spacing:-.04em;margin:0}
-h1 i{display:inline-block;width:6px;height:17px;background:#e64f26;box-shadow:9px 0 #ff9d36,18px 0 #ffdd84;transform:skew(-18deg);margin:0 30px 0 4px}
-#dismiss{position:absolute;right:14px;top:14px}
-p{color:#e3cdb9;margin:13px 0;font-size:14px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid #ffffff25;font-size:14px}
-dialog a{color:#ffbe75}
-#padToggle{font-size:14px;color:#ffbe75;width:100%;border:1px solid #ffbe7566;margin-top:10px}
+.quiet{cursor:none}
 </style></head>
 <body><main>
 <div class="room">
- <div class="tube" data-bit="16"><canvas width="160" height="130" aria-label="Vault Zero cartridge display"></canvas></div>
- <a class="plush" href="https://github.com/schani/vault-zero" target="_blank" rel="noopener" aria-label="Vault Zero on GitHub"><span>View on GitHub</span></a>
+ <div class="tube"><canvas width="160" height="130" role="img" aria-label="Vault Zero. Arrow keys move and turn, Space fires. On a touch screen, drag to steer and tap to fire."></canvas></div>
+ <a class="plush" href="https://github.com/schani/vault-zero" target="_blank" rel="noopener" draggable="false" aria-label="Vault Zero on GitHub"></a>
 </div>
-<div class="pad" role="group" aria-label="Joystick">
- <div><button class="up" data-bit="1" aria-label="Forward">↑</button>
- <button data-bit="4" aria-label="Turn left">←</button><button data-bit="2" aria-label="Reverse">↓</button><button data-bit="8" aria-label="Turn right">→</button></div>
- <button class="primary" data-bit="16">FIRE</button>
-</div>
-<footer>
- <div class="hints"><span><kbd>↑</kbd> <kbd>↓</kbd></span>Move <span><kbd>←</kbd> <kbd>→</kbd></span>Turn <kbd>SPACE</kbd> Start / fire</div>
- <span id="status" role="status"></span>
- <nav aria-label="Player">
- <button id="sound" aria-label="Mute" title="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="normal" d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="alt" d="m16 9 6 6m0-6-6 6"/></svg></button>
- <button id="pause" aria-label="Pause" title="Pause (P)" aria-pressed="false"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path class="normal" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="alt" d="M6 3v18l14-9z"/></svg></button>
- <button id="reset" aria-label="Reset" title="Reset (R)"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.2 7M4 4v6h6"/></svg></button>
- <button id="watch" title="Watch run"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg><span>Watch run</span></button>
- <i class="divider"></i>
- <button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.6 2.6 0 1 1 4.3 2c-1.2 1-1.7 1.3-1.7 2.5M12 17h.01"/></svg></button>
- <button id="zoom" aria-label="Zoom in" title="Zoom in (Z)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6"/><path class="normal" d="M10.5 7.5v6"/></svg></button>
- <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg></button>
- </nav>
-</footer>
-<dialog id="guide" aria-labelledby="name">
- <h1 id="name"><i></i>VAULT ZERO</h1>
- <button id="dismiss" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
- <p>Escape four floors. Find the key, then take the lift. Each branch runs from blue to red. Follow cooler colors back to the junction.</p>
- <p>Hold fire to shoot. Move when a sentry charges. A red flash costs one health bar. Gold ticks count sentries.</p>
- <div class="row">Move <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
- <div class="row">Turn <span><kbd>←</kbd> <kbd>→</kbd></span></div>
- <div class="row">Start / fire / retry <kbd>Space</kbd></div>
- <div class="row">Pause <kbd>P</kbd></div>
- <div class="row">Zoom <kbd>Z</kbd></div>
- <div class="row">ROMs and source <a href="https://github.com/schani/vault-zero" target="_blank" rel="noopener">GitHub</a></div>
- <button id="padToggle">Show joystick</button>
-</dialog>
 </main>
 <script type="text/plain" id="licenses">
 /* rights */
@@ -144,14 +52,13 @@ dialog a{color:#ffbe75}
 (()=>{
 /* emulator */
 /* display */
-const byId=id=>document.getElementById(id);
 const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const rom=unpack('ROM_BYTES'),tape=unpack('REPLAY_BYTES');
+const rom=unpack('ROM_BYTES');
 const board=new Board(Config.create({tvMode:0,frameStart:36,randomSeed:2,enableAudio:true,pcmAudio:true}),new Cartridge(rom));
 const output=board.getVideoOutput(),joystick=board.getJoystick0(),pcm=board.getPCMChannel();
 const w=output.getWidth(),h=output.getHeight(),canvas=document.querySelector('canvas');
 const rows=canvas.height,project=tube(canvas,w,rows);
-let paused=false,watch=false,sound=true,elapsed=0,prev=0,audio,mixer,nextAudio=0,cursor=0;
+let paused=false,elapsed=0,prev=0,audio,mixer,nextAudio=0;
 output.setSurfaceFactory(()=>Surface.createFromArrayBuffer(w,h,new ArrayBuffer(4*w*h)));
 output.newFrame.addHandler(frame=>{
  const pixels=new Uint8ClampedArray(frame.getBuffer().buffer,17*w*4,rows*w*4);
@@ -159,7 +66,7 @@ output.newFrame.addHandler(frame=>{
 });
 pcm.setFrameBufferFactory(()=>new AudioOutput(new Float32Array(pcm.getFrameSize()),pcm.getSampleRate()));
 pcm.newFrame.addHandler(frame=>{
- if(!audio||!sound||paused||audio.state!=='running')return;
+ if(!audio||paused||audio.state!=='running')return;
  const rate=frame.getSampleRate(),b=audio.createBuffer(1,frame.getLength(),rate),node=audio.createBufferSource();
  b.copyToChannel(frame.getContent(),0);
  node.buffer=b;node.connect(mixer);
@@ -167,7 +74,7 @@ pcm.newFrame.addHandler(frame=>{
  node.start(nextAudio);nextAudio+=b.duration;
 });
 function unlock(){
- if(!sound||!window.AudioContext)return;
+ if(!window.AudioContext)return;
  if(!audio){
    audio=new AudioContext();mixer=audio.createGain();mixer.gain.value=.46;
    const filter=audio.createBiquadFilter();filter.type='highpass';filter.frequency.value=32;
@@ -175,112 +82,98 @@ function unlock(){
  }
  if(audio.state!=='running')audio.resume();
 }
-const held=new Map(),buttons=[...document.querySelectorAll('[data-bit]')];
-const keyBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:16,KeyW:1,KeyS:2,KeyA:4,KeyD:8,Enter:16};
-let tap=0;
-function highlight(){
- const active=[...held.values()];
- buttons.forEach(b=>b.classList.toggle('on',active.includes(+b.dataset.bit)));
-}
-const main=document.querySelector('main'),guide=byId('guide');
-let idleTimer,playing=false;
+const main=document.querySelector('main'),plush=document.querySelector('.plush');
+const held=new Map(),FIRE=16;
+const keyBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:FIRE,KeyW:1,KeyS:2,KeyA:4,KeyD:8,Enter:FIRE};
+let tap=0,pulse=0,lastTouch=-1e4,idleTimer;
+// Hide the mouse pointer while it rests.
 function wake(){
  main.classList.remove('quiet');
  clearTimeout(idleTimer);
- if(playing&&!paused&&!guide.open)idleTimer=setTimeout(()=>main.classList.add('quiet'),2400);
+ idleTimer=setTimeout(()=>main.classList.add('quiet'),2400);
 }
-function toggleLabel(id,on,label,key=''){
- const b=byId(id);
- b.setAttribute('aria-pressed',on);
- b.setAttribute('aria-label',label);
- b.title=label+key;
-}
-function report(){
- byId('status').textContent=paused?'Paused':watch?'Replay':'';
- const label=watch?'Take over':'Watch run';
- byId('watch').querySelector('span').textContent=label;
- byId('watch').title=label;
- byId('watch').setAttribute('aria-label',label);
- toggleLabel('pause',paused,paused?'Resume':'Pause',' (P)');
- wake();
-}
-function showPad(on){
- main.classList.toggle('show-pad',on);
- byId('padToggle').textContent=on?'Hide joystick':'Show joystick';
-}
-showPad(matchMedia('(pointer:coarse)').matches);
-byId('padToggle').onclick=()=>showPad(!main.classList.contains('show-pad'));
-byId('zoom').onclick=()=>{
- const on=main.classList.toggle('closeup');
- toggleLabel('zoom',on,on?'Zoom out':'Zoom in',' (Z)');
-};
-if(document.fullscreenEnabled){
- byId('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():main.requestFullscreen();
- document.addEventListener('fullscreenchange',()=>{
-   const on=!!document.fullscreenElement;
-   toggleLabel('full',on,on?'Exit full screen':'Full screen');
- });
-}else byId('full').remove();
-let resumeAfterGuide=false;
-byId('help').onclick=()=>{
- resumeAfterGuide=!paused;
- if(resumeAfterGuide)pause();
- guide.showModal();
-};
-byId('dismiss').onclick=()=>guide.close();
-guide.onclose=()=>{if(resumeAfterGuide)pause()};
-window.addEventListener('pointermove',wake);
-window.addEventListener('pointerdown',wake);
-window.addEventListener('focusin',wake);
-document.querySelector('nav').onmousedown=e=>e.preventDefault();
-function press(id,bit){
- if(!playing&&bit===16){playing=true;wake()}
- unlock();if(paused||watch){paused=false;watch=false;report()}
- held.set(id,bit);tap|=bit;highlight();
-}
-function release(id){held.delete(id);highlight()}
-function clear(){held.clear();tap=0;highlight()}
-function pause(){paused=!paused;clear();report();if(!paused)unlock()}
-function reset(play){
- clear();cursor=0;paused=false;watch=playing=play;
- board.boot();board.resume();report();if(play)unlock();
-}
-buttons.forEach(b=>{
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,+b.dataset.bit)};
- b.onlostpointercapture=e=>release(e.pointerId);
- b.onpointerup=e=>release(e.pointerId);b.onpointercancel=e=>release(e.pointerId);
- b.oncontextmenu=e=>e.preventDefault();
- b.onclick=e=>{if(!e.detail){press('click',+b.dataset.bit);release('click')}};
-});
+window.addEventListener('mousemove',wake);
+function press(id,bits){paused=false;unlock();held.set(id,bits);tap|=bits}
+function release(id){held.delete(id)}
 window.addEventListener('keydown',e=>{
- if(guide.open||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.code==='KeyZ'){if(!e.repeat)byId('zoom').click();return}
- if(e.target.matches('button:focus-visible,a:focus-visible')&&(e.code==='Enter'||e.code==='Space'))return;
- if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause();return}
- if(e.code==='KeyR'){if(!e.repeat)reset(false);return}
- const bit=keyBits[e.code]||keyBits['Key'+e.key.toUpperCase()]||keyBits[e.key]||(e.key===' '?16:0);if(!bit)return;
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.target===plush&&e.code==='Enter')return;
+ if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat){held.clear();paused=!paused}return}
+ if(e.code==='KeyR'){if(!e.repeat){paused=false;board.boot();board.resume()}return}
+ const bit=keyBits[e.code]||keyBits['Key'+e.key.toUpperCase()]||keyBits[e.key]||(e.key===' '?FIRE:0);if(!bit)return;
  e.preventDefault();if(!e.repeat)press(e.code||e.key,bit);
 });
 window.addEventListener('keyup',e=>release(e.code||e.key));
-window.addEventListener('blur',()=>{clear();if(cursor>0&&!paused)pause()});
-byId('watch').onclick=()=>{if(watch){watch=false;paused=false;report()}else reset(true)};
-byId('pause').onclick=pause;
-byId('reset').onclick=()=>reset(false);
-byId('sound').onclick=()=>{sound=!sound;toggleLabel('sound',!sound,sound?'Mute':'Unmute');if(sound)unlock();if(mixer)mixer.gain.value=sound ? .46 : 0};
+// A finger that drags is the stick. A finger that stays put is the fire button.
+const fingers=new Map(),reach=44,slack=14;
+const steering=()=>[...fingers.values()].some(f=>f.stick);
+function hold(id,f){clearTimeout(f.timer);f.fired=true;press(id,FIRE)}
+function steer(id,f,e){
+ let dx=e.clientX-f.x,dy=e.clientY-f.y,far=Math.hypot(dx,dy);
+ if(!f.stick){
+   // Only one finger steers.
+   if(far<slack||steering())return;
+   f.stick=true;clearTimeout(f.timer);
+ }
+ // The center follows a long drag so that reversing responds at once.
+ if(far>reach){f.x+=dx*(1-reach/far);f.y+=dy*(1-reach/far);dx*=reach/far;dy*=reach/far;far=reach}
+ const near=Math.max(slack*.7,far*.4);
+ press(id,(dy<-near?1:0)|(dy>near?2:0)|(dx<-near?4:0)|(dx>near?8:0));
+}
+main.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'){
+   if(e.button===0&&e.target!==plush){main.setPointerCapture(e.pointerId);press(e.pointerId,FIRE)}
+   return;
+ }
+ // A thumb that lands on the plush in the middle of a fight should not open a page.
+ if(e.target===plush&&!fingers.size&&performance.now()-lastTouch>1000)return;
+ const f={x:e.clientX,y:e.clientY};
+ fingers.set(e.pointerId,f);
+ if(steering())hold(e.pointerId,f);
+ else f.timer=setTimeout(()=>hold(e.pointerId,f),160);
+});
+main.addEventListener('pointermove',e=>{
+ const f=fingers.get(e.pointerId);
+ if(f)steer(e.pointerId,f,e);
+});
+function lift(e){
+ const f=fingers.get(e.pointerId);
+ if(f){
+   clearTimeout(f.timer);fingers.delete(e.pointerId);lastTouch=performance.now();
+   if(!f.stick&&!f.fired&&e.type==='pointerup'){paused=false;pulse=5}
+   // Safari starts audio only when a finger lifts.
+   unlock();
+ }
+ release(e.pointerId);
+}
+main.addEventListener('pointerup',lift);
+main.addEventListener('pointercancel',lift);
+// Suppress scrolling, magnifying, text selection and the click on a suppressed plush.
+main.addEventListener('touchstart',e=>{if(fingers.size)e.preventDefault()},{passive:false});
+main.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('gesturestart',e=>e.preventDefault());
+// Freeze the console while the page is in the background.
+function leave(){
+ fingers.forEach(f=>clearTimeout(f.timer));
+ fingers.clear();held.clear();tap=pulse=0;paused=true;
+}
+function enter(){if(!document.hidden)paused=false}
+window.addEventListener('blur',leave);
+window.addEventListener('focus',enter);
+document.addEventListener('visibilitychange',()=>document.hidden?leave():enter());
 function loop(now){
  elapsed=Math.min(90,elapsed+now-(prev||now));prev=now;
  if(paused)elapsed=0;
  while(elapsed>=1000/60){
    elapsed-=1000/60;
-   const cmd=watch?tape[cursor]:[...held.values()].reduce((a,b)=>a|b,tap);
-   tap=0;
+   const cmd=[...held.values()].reduce((a,b)=>a|b,tap|(pulse&&FIRE));
+   tap=0;pulse=Math.max(0,pulse-1);
    ['Up','Down','Left','Right','Fire'].forEach((b,i)=>joystick['get'+b]().toggle(!!(cmd&(1<<i))));
    board.tick(262*228);
-   if(++cursor>=tape.length&&watch){watch=false;report()}
  }
  requestAnimationFrame(loop);
 }
-reset(false);
+board.boot();board.resume();
 requestAnimationFrame(loop);
 })();
 </script>

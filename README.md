@@ -28,18 +28,18 @@ Wall colors mark distance from the start. Every path goes from blue through teal
 | 3 | 5 | 11 |
 | 4 | 3 | 13 |
 
-The browser player runs the NTSC ROM in 6502.ts. **Play.html** is the same page in one offline file. **Watch run** feeds it controller inputs. Press a movement key or **Take over** to play from there.
+The browser player runs the NTSC ROM in 6502.ts. **Play.html** is the same page in one offline file.
 
-| Action | Left joystick | Browser |
-|---|---|---|
-| Turn | Left / right | ← / → or A / D |
-| Move | Up / down | ↑ / ↓ or W / S |
-| Start, shoot, retry | Fire | Space |
-| Retreat and shoot | Down + Fire | ↓ + Space |
-| Pause | — | P or Esc |
-| Title | Console Reset | Reset |
+| Action | Left joystick | Keyboard | Touch |
+|---|---|---|---|
+| Turn | Left / right | ← / → or A / D | Drag left / right |
+| Move | Up / down | ↑ / ↓ or W / S | Drag up / down |
+| Start, shoot, retry | Fire | Space | Tap or hold |
+| Shoot while moving | Direction + Fire | Direction + Space | Drag, then press with a second finger |
+| Pause | — | P or Esc | — |
+| Title | Console Reset | R | Reload |
 
-Click the TV or press Space to start. Press **Z** to zoom. The **?** button opens the guide and joystick settings. Touch controls appear automatically on phones.
+Touch works anywhere on the screen. The game pauses while the page is in the background. Click the plush to come back here.
 
 Line up the barrel and hold Fire. Each shot lifts the barrel while your aim stays fixed. A glowing chest and rising tone warn you that a sentry is charging. Break sight before it fires or move at least half a tile in the next 0.4 seconds. Turning in place won't dodge the shot. **Incoming.gif** shows a hit at half speed.
 
@@ -94,7 +94,7 @@ node pack.cjs
 npm run capture
 ```
 
-**npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges and records the NTSC inputs needed for the offline page.
+**npm run build** generates both ROMs and per-bank DASM listings in `out/`. The last build leaves NTSC listings there. **npm run player** builds both cartridges, plays through the NTSC one and packs the page.
 
 **verify.cjs** checks the wall and cutout masks against a separate ray calculation, the four paint samples against the map and exposed pixels against the TIA palette. The stationary corner test compares consecutive frames byte for byte. Other tests check every sprite size for monotonic growth and verify hardware widths and pickup masks during play. Tests also cover the opening sentries’ foot placement, muzzle position, missile scanlines, hits, dodges, locked lifts, timing, borders and retries. During play every music register write is compared with the score. **Turn.mp4** shows the turn toward the lift.
 

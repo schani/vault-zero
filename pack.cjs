@@ -28,7 +28,7 @@ const base64=file=>fs.readFileSync(file).toString('base64');
 const page=fs.readFileSync('player.html','utf8').replace('/* emulator */',()=>source.replaceAll('</script','<\\/script'))
  .replace('/* rights */',()=>notices.join('\n'))
  .replace('/* display */',()=>fs.readFileSync('crt.js','utf8'))
- .replace('ROM_BYTES',base64('VaultZero-NTSC.bin')).replace('REPLAY_BYTES',base64('out/NTSC.joy'));
+ .replace('ROM_BYTES',base64('VaultZero-NTSC.bin'));
 fs.mkdirSync('docs',{recursive:true});
 fs.writeFileSync('docs/index.html',page);
 const rooms=['Room.webp','Tall.webp'];
