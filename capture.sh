@@ -19,8 +19,7 @@ ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 160x126 -framerate 60 -i out/NTS
 ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 160x126 -framerate 60 -i out/NTSC.rgba -filter_complex \
   "select='between(n,95,240)+between(n,604,711)+between(n,730,837)+between(n,996,1076)+between(n,1307,1405)+between(n,3870,4000)+between(n,4560,4695)+between(n,6804,6994)',setpts=N/60/TB,fps=20,scale=480:280:flags=neighbor,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none" \
   -loop 0 VaultZero.gif
-ffmpeg -v error -y -f f32le -ar 31440 -ac 1 -i out/score.pcm \
-  -af "atrim=end_sample=1006080,highpass=f=32,aresample=44100" -b:a 160k -metadata title="Red Shift" -metadata album="Vault Zero" RedShift.mp3
+node music/render.cjs
 ffmpeg -v error -y -f rawvideo -s 160x126 -pix_fmt rgba -i out/NTSC.rgba \
   -vf "select='eq(n,76)+eq(n,812)+eq(n,1049)+eq(n,1359)',scale=480:280:flags=neighbor,tile=2x2:padding=5:color=0x29282e" -frames:v 1 Route.png
 ffmpeg -v error -y -f rawvideo -s 160x126 -pix_fmt rgba -framerate 60 -i out/NTSC-turn.rgba \

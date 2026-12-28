@@ -69,8 +69,8 @@ Range = $f2
 Onscreen = $f3
 Stick = $f4
 Hurt = $f5
-Phrase = $f6
-Beat = $fb
+Step = $f6
+Age = $fb
 Sound = $f8
 Tick = $f9
 `;
@@ -541,6 +541,77 @@ const phase=t=>t&&Math.ceil(5*t/flight);
 const over=ntsc?96:120,blank=ntsc?86:115;
 const coords=(c,axis)=>tab(4,i=>point(i,c)[axis]);
 const maze=c=>c==='#'?0:items.includes(c)?1<<items.indexOf(c):255;
+// Each track has its own copy of the playback code and tables.
+const {tracks,playlist}=require('./score.cjs');
+const tempo=playlist.map(k=>ntsc?tracks[k].frames:tracks[k].pal);
+const voiceId=new Map();
+function playVoice(track,i){
+ const id=voiceId.get(tracks[track].voices[i]);
+ // The swung track holds its registers on the ninth frame of a step.
+ return (max(...tempo[playlist.indexOf(track)])>8?`    lda Age
+    cmp #8
+    bcs Swung${i}
+`:'')+`    lda Notes${id},x
+    lsr
+    lsr
+    and #$38
+    ora Age
+    tay
+    lda Ctl${id},y
+    sta $${15+i}
+    lda Fixed${id},y
+    bne *+5
+    lda Notes${id},x
+    sta $${17+i}
+    lda Vol${id},y
+    sta $${i?'1a':'19'}
+`;
+}
+// Keep the note tables on page boundaries and the instruments within a page.
+function trackData(keys,at){
+ const voices=keys.flatMap(k=>tracks[k].voices),known=new Map(),small=[];
+ let text='';
+ voices.forEach((v,n)=>{
+   voiceId.set(v,n);
+   text+=org(at)+'Notes'+n+dat(v.Notes);at+=256;
+   for(const kind of ['Ctl','Vol','Fixed']){
+     const same=known.get(v[kind].join());
+     if(same)small.find(s=>s.names[0]===same).names.push(kind+n);
+     else{known.set(v[kind].join(),kind+n);small.push({names:[kind+n],data:v[kind]});}
+   }
+ });
+ small.sort((a,b)=>b.data.length-a.data.length);
+ while(small.length){
+   const room=256-(at&255),k=small.findIndex(s=>s.data.length<=room);
+   if(k<0){at+=room;continue;}
+   const [s]=small.splice(k,1);
+   text+=org(at)+s.names.join('\n')+dat(s.data);at+=s.data.length;
+ }
+ return text;
+}
+const floorData=trackData(['reckoning','pocket','chain'],0xf500);
+const onFloor=i=>`Voice${i}
+    ldx Step
+    ldy Level
+    cpy #2
+    bcc Early${i}
+    beq Third${i}
+${playVoice('chain',i)}    jmp Voice${i}Done
+Early${i}
+${playVoice('reckoning',i)}    jmp Voice${i}Done
+Third${i}
+${playVoice('pocket',i)}Swung${i}
+`;
+const floorVoices=[onFloor(0),onFloor(1)];
+const sceneData=trackData(['standby','floor'],0xf600);
+const sceneVoices=seq(2,i=>`    ldx Step
+    lda Mode
+    cmp #3
+    beq Clear${i}
+${playVoice('standby',i)}    jmp Voice${i}Done
+Clear${i}
+${playVoice('floor',i)}Voice${i}Done
+`).join('');
 build(9,org(0xf000)+`
 Reset
     sei
@@ -575,20 +646,34 @@ Frame
     sta $0a
     sta $0b
     sta $0c
-    inc Beat
-    lda Beat
-    cmp #${ntsc?240:200}
-    bcc PlayOn
-    lda #0
-    sta Beat
-    lda Phrase
+    ldx Level
+    lda Mode
+    beq OnFloor
     clc
-    adc #32
-    sta Phrase
+    adc #3
+    tax
+OnFloor
+    inc Age
+    lda Step
+    lsr
+    lda Age
+    bcs Offbeat
+    cmp EvenStep,x
+    bcc PlayOn
+    bcs NextStep
+Offbeat
+    cmp OddStep,x
+    bcc PlayOn
+NextStep
+    lda #0
+    sta Age
+    inc Step
 PlayOn
     lda $282
     and #1
     bne Input
+    sta Age
+    sta Step
     lda #1
     sta Mode
     sta Release
@@ -623,6 +708,9 @@ Held
     lda #0
     sta Level
 Retry
+    lda #0
+    sta Age
+    sta Step
     jsr Home
     lda #0
     sta Stick
@@ -737,8 +825,18 @@ Rare
     lda #3
     sta Mode
     sta Release
+    lda #0
+    sta Age
+    sta Step
     jmp ToCard
 NewLevel
+; The first two floors share a track.
+    cmp #1
+    beq SameTrack
+    lda #0
+    sta Age
+    sta Step
+SameTrack
     jsr Home
     jsr GetCell
     lda #0
@@ -804,6 +902,10 @@ Impact
     lda #16
     sta Tick
     dec Armor
+    bne Travelled
+    lda #0
+    sta Age
+    sta Step
 Travelled
     jmp ToFind
 GetCell
@@ -899,7 +1001,7 @@ StartX`+coords('S',0)+'StartY'+coords('S',1)+'Heading'+dat(starts)+
 [-1,1].map((side,j)=>org(0xf300+256*j)+(j?'BendRight':'BendLeft')+tab(200,i=>{
  const k=floor(i/40),delta=(i%40)-20;
  return max(24,min(145,round(76+delta*(k+1)*.8+[4,18,24,18,9][k]*side)));
-})).join('')+org(0xf500)+'Maze'+dat(Array.from(grids.join(''),maze))+[cos,sin].map((f,k)=>{
+})).join('')+'EvenStep'+dat(tempo.map(f=>f[0]))+'OddStep'+dat(tempo.map(f=>f.at(-1)))+org(0xf500)+'Maze'+dat(Array.from(grids.join(''),maze))+[cos,sin].map((f,k)=>{
  const axis=k?'Y':'X',speed=a=>round((ntsc?156:188)*f(a*PI/128));
  return 'V'+axis+tab(256,speed)+'S'+axis+tab(256,i=>speed(i)>>8)+'Pad'+axis+tab(256,i=>Math.sign(speed(i))*3);
 }).join(''));
@@ -1046,35 +1148,6 @@ org(0xf200)+'Logs'+tab(256,i=>round(18*log2(max(1,abs(2*signed(i))))))+
 'Adjust'+tab(256,i=>round(9*log2(1+2**(signed(i)/9))))+
 'ListL'+dat(lists)+'ListH'+dat(lists.map(v=>v>>8))+org(0xfb00)+'Pool'+dat(pool)+org(0xfc00)+'VisibleMask'+dat(clearSight));
 
-const music=['Step','Age','LeadPitch','Melody','LeadVol','BassPitch','Bass','BassVol'];
-const pattern=require('./score.cjs')(ntsc).map((table,i)=>music[i]+dat(table)).join('');
-const melody=`
-    ldy Beat
-    lda Step,y
-    ora Phrase
-    tax
-    lda #12
-    sta $15
-    lda LeadPitch,x
-    sta $17
-    lda Melody,x
-    ora Age,y
-    tay
-    lda LeadVol,y
-    sta $19
-`;
-const rhythm=`
-    lda #12
-    sta $16
-    lda BassPitch,x
-    sta $18
-    ldy Beat
-    lda Bass,x
-    ora Age,y
-    tay
-    lda BassVol,y
-    sta $1a
-`;
 // Bank 11 owns vertical sync, hitscan combat and the two voices.
 const red=ntsc?0x40:0x60,gold=ntsc?0x20:0x20,ice=ntsc?0xa0:0x90,green=ntsc?0xc0:0x50;
 const threshold=[68,58,50,43].map(n=>round(n*(ntsc?1.2:1)));
@@ -1166,7 +1239,9 @@ Hit
     lda #17
     sta Tick
 Audio
-`+melody+`    lda Tick
+    jmp Voice0
+Voice0Done
+    lda Tick
     beq Listen
     dec Tick
     ldx Sound
@@ -1197,12 +1272,11 @@ Warning
     sta $18
     lda #12
     sta $16
-    lda #2
+    lda #4
     sta $1a
     jmp ToRight
 Music
-`+rhythm+`
-    jmp ToRight
+    jmp Voice1
 Aim
     sec
     sbc Theta
@@ -1277,7 +1351,7 @@ Pitch
     .byte 15,15,15,14,12,10,8,8,8,6,5,4,3,2,1,0
     .byte 28,26,24,22,20,17,14,11,9,7
 Volume`+dat([0,1,2,3,4,6,8,10])+tab(24,i=>1+floor(i%6*.8))+tab(17,i=>min(1+floor(i/2),9))+tab(16,i=>min(1+floor(i/2),8))+dat([1,1,2,2,3,3,4,5,6,6])+
-org(0xf300)+'Width'+tab(130,i=>i<100?6:i<112?5:i<124?3:2)+'Span'+tab(130,i=>i<100?12:i<112?10:i<124?6:4)+org(0xf500)+pattern);
+org(0xf300)+'Width'+tab(130,i=>i<100?6:i<112?5:i<124?3:2)+'Span'+tab(130,i=>i<100?12:i<112?10:i<124?6:4)+floorVoices[0]+'    jmp Voice0Done\n'+floorData+floorVoices[1]+'Voice1Done\n    jmp ToRight\n');
 
 // Indexed by remaining cooldown. 1 follows the walk cycle, 0 holds steady.
 const recoil=ntsc?[1,1,1,1,1,0,0,0,4,4,4,3,3,3,2,2]:[1,1,1,1,0,0,0,4,4,3,3,3,2,2];
@@ -1884,7 +1958,7 @@ Gap${n}
 `:'';
 build(13,org(0xf000)+sync+`
     lda #0
-`+clear(0,48,'a')+clear(54,24,'a')+melody+rhythm+`
+`+clear(0,48,'a')+clear(54,24,'a')+sceneVoices+`
     ldy Mode
     ldx Begin,y
     lda End,y
@@ -1912,5 +1986,5 @@ Begin
     .byte 0,0,40,80
 End
     .byte 0,40,80,120
-`+lines(7,i=>org(0xf200+128*i)+'Card'+i+dat(cards.map(r=>r[i])))+org(0xf600)+pattern);
+`+lines(7,i=>org(0xf200+128*i)+'Card'+i+dat(cards.map(r=>r[i])))+sceneData);
 fs.writeFileSync(ntsc?'VaultZero-NTSC.bin':'VaultZero-PAL.bin',Buffer.concat(banks));

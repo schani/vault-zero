@@ -36,8 +36,9 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
  const clock=()=>board._cpuCycles*3+board.getSubclock();
  const bank=()=>cart._banks.indexOf(cart._bank);
  let f=0,last=0,mark=0,start=0,budget=0,vs=0,margins=[1e6,1e6],rays=0,times={},total=0;
- const [step,age,leadPitch,lead,volume]=require('./score.cjs')(ntsc);
- const music=process.argv.includes('music');
+ const {tracks,playlist}=require('./score.cjs');
+ const song=()=>tracks[playlist[bank()===13?peek(234)+3:peek(226)]];
+ let playing,position,effect=false,notes=0;
  const frames=+(process.argv[2]||120);
  const play=process.argv.includes('play'),save=process.argv.includes('save');
  const shortcut=process.argv.includes('shortcut');
@@ -119,7 +120,7 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
  const input=cmd=>['Up','Down','Left','Right','Fire'].forEach((b,i)=>joy['get'+b]().toggle(!!(cmd&1<<i)));
  const bytes=(a,n)=>[...Array(n)].map((_,i)=>peek(a+i));
  const path='out/'+mode,recording=rear?path+'-turn':path;
- const stream=fs.openSync(!save?'/dev/null':recording+'.rgba','w'),sound=fs.openSync(music?'out/score.pcm':!save?'/dev/null':recording+'.pcm','w');
+ const stream=fs.openSync(!save?'/dev/null':recording+'.rgba','w'),sound=fs.openSync(!save?'/dev/null':recording+'.pcm','w');
  const audio=board.getPCMChannel();
  audio.setFrameBufferFactory(()=>new AudioBuffer(new Float32Array(audio.getFrameSize()),audio.getSampleRate()));
  audio.newFrame.addHandler(buf=>fs.writeSync(sound,Buffer.from(buf.getContent().buffer)));
@@ -194,10 +195,16 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
    }
  }
  bus.write=(a,b)=>{
-   if((a===0x15||a===0x17||a===0x19)&&(bank()===11||bank()===13)){
-     const beat=peek(251),index=peek(246)|step[beat];
-     const expected=a===0x15?12:a===0x17?leadPitch[index]:volume[lead[index]|age[beat]];
-     assert.equal(b,expected,'lead channel interrupted');
+   if(a>=0x15&&a<=0x1a&&(bank()===11||bank()===13)){
+     const i=1-(a&1),kind=a-0x15>>1;
+     // Combat sounds take over the second voice.
+     if(a===0x15)effect=bank()===11&&!!(peek(248+1)||peek(210)>=56);
+     if(!i||!effect){
+       const s=song().voices[i],note=s.Notes[peek(246)],at=(note>>5)*8+peek(251);
+       const expected=kind===0?s.Ctl[at]:kind===1?(s.Fixed[at]||note)&31:s.Vol[at];
+       assert.equal(kind===1?b&31:b,expected,'music '+[mode,count,a,peek(246),peek(251)]);
+       notes++;
+     }
    }
    // The last write of each ray is the silhouette. A recess adds two
    // earlier toggles on the same ray, even when the edges coincide.
@@ -285,7 +292,7 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
            write(220,40);write(221,40);write(222,246);write(223,0);
            write(226,0);write(227,0);cmd=16;
          }
-       }else cmd=music?0:play||shortcut?navigate(count,a=>a===240?primary:a===241?aim:peek(a),ntsc):count===10||lost===30?16:0;
+       }else cmd=play||shortcut?navigate(count,a=>a===240?primary:a===241?aim:peek(a),ntsc):count===10||lost===30?16:0;
        if(retry&&count>600)board.getControlPanel().getResetButton().toggle(count<620);
        wide.length=materials.length=buckets.length=insets.length=lips.length=lastRay=0;
        // Separate direction reversals from additional button changes. Stella
@@ -410,6 +417,18 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
      if(boltLines)rounds++;
      checkPicture(frame);picture=false;
    }
+   if(play||shortcut||retry){
+     // Steps must advance at the track's tempo. A new track starts at the top.
+     const now=song(),at=[peek(246),peek(251)];
+     if(f>2&&at.join()!=='0,0'){
+       const lengths=ntsc?now.frames:now.pal,next=[...position];
+       // The last frame of a lost floor has already restarted the counter.
+       assert.ok(now===playing||position.join()==='0,0','track changed without a restart');
+       if(++next[1]===lengths[next[0]%lengths.length]){next[0]=next[0]+1&255;next[1]=0;}
+       assert.deepEqual(at,next,'tempo');
+     }
+     playing=now;position=at;
+   }
    const t=clock(),dt=(t-last)/228;last=t;
    if(f>=2){times[dt]=(times[dt]||0)+1;}
    if(save)fs.writeSync(stream,crop(frame.getBuffer()));
@@ -440,6 +459,7 @@ for(const id of [0,1,2,3,5,6,7,8,9,10,11,12]){
    for(let d=0;d<4;d++)assert.ok(views.some(v=>v[1]===d&&!(v[5]&31)));
    assert.ok(views.some(v=>v[1]===0&&!(v[5]&64)));
  }
+ assert.ok(notes>0);
  if(stress)assert.ok(blocked>0&&reverse>0&&secondHits>0);
  if(retry){assert.ok(lost&&restart);assert.equal(peek(234),1);}
  assert.equal(cart._hasSC,false);

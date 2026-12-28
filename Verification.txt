@@ -1,7 +1,7 @@
 NTSC
-1e363bee15cfd1a69e93994017a3155234f607636f412043fbd6b31b53565633  VaultZero-NTSC.bin
+e5b70641663e532f88e5638a631ebc52afb4ab2dda688009f57ceaa1d48b5ed9  VaultZero-NTSC.bin
 play
-CartridgeEF { '262': 7042 } false 31440 160 212 [ 144, 434 ] 265521 90
+CartridgeEF { '262': 7042 } false 31440 160 212 [ 119, 358 ] 265521 90
 {
   pairs: 9721,
   distant: 29439,
@@ -27,7 +27,7 @@ CartridgeEF { '262': 7042 } false 31440 160 212 [ 144, 434 ] 265521 90
   secondHits: 0
 }
 shortcut
-CartridgeEF { '262': 4837 } false 31440 160 212 [ 144, 434 ] 179764 90
+CartridgeEF { '262': 4837 } false 31440 160 212 [ 108, 358 ] 179764 90
 {
   pairs: 7276,
   distant: 21163,
@@ -53,11 +53,11 @@ CartridgeEF { '262': 4837 } false 31440 160 212 [ 144, 434 ] 179764 90
   secondHits: 0
 }
 corner
-CartridgeEF { '262': 118 } false 31440 160 212 [ 1199, 1421 ] 4840 0
+CartridgeEF { '262': 10 } false 31440 160 212 [ 1168, 1421 ] 520 0
 {
   pairs: 0,
   distant: 0,
-  recesses: 2299,
+  recesses: 247,
   shots: 0,
   rounds: 0,
   damage: 0,
@@ -67,9 +67,9 @@ CartridgeEF { '262': 118 } false 31440 160 212 [ 1199, 1421 ] 4840 0
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 1675200,
-  wallChecks: 193600,
-  paintChecks: 1158240,
+  pixels: 167520,
+  wallChecks: 20800,
+  paintChecks: 115824,
   twoColors: 0,
   threeColors: 0,
   shades: 2,
@@ -79,7 +79,7 @@ CartridgeEF { '262': 118 } false 31440 160 212 [ 1199, 1421 ] 4840 0
   secondHits: 0
 }
 rear
-CartridgeEF { '262': 170 } false 31440 160 212 [ 144, 965 ] 6825 0
+CartridgeEF { '262': 170 } false 31440 160 212 [ 120, 889 ] 6825 0
 {
   pairs: 95,
   distant: 575,
@@ -105,7 +105,7 @@ CartridgeEF { '262': 170 } false 31440 160 212 [ 144, 965 ] 6825 0
   secondHits: 0
 }
 retry
-CartridgeEF { '262': 638 } false 31440 160 212 [ 1750, 1118 ] 16830 0
+CartridgeEF { '262': 638 } false 31440 160 212 [ 1697, 1118 ] 16830 0
 {
   pairs: 5610,
   distant: 5049,
@@ -131,7 +131,7 @@ CartridgeEF { '262': 638 } false 31440 160 212 [ 1750, 1118 ] 16830 0
   secondHits: 0
 }
 stress
-CartridgeEF { '262': 23998 } false 31440 160 212 [ 67, 130 ] 946616 0
+CartridgeEF { '262': 23998 } false 31440 160 212 [ 48, 130 ] 946616 0
 {
   pairs: 14144,
   distant: 45734,
@@ -156,15 +156,14 @@ CartridgeEF { '262': 23998 } false 31440 160 212 [ 67, 130 ] 946616 0
   pairedCharge: 58,
   secondHits: 69
 }
-Stella 8.0_pre
   Display Format:  NTSC
   Bankswitch Type: EF* (64K)
 Frames 7045 level index 4, mode 3, shield 5
 Checked 6881 gameplay frames
 PAL
-63aab9e03964a3d5b670915dd98c573dae5ff4b61b9b253b5fba5d01ccadcbef  VaultZero-PAL.bin
+902ed8376c64b9b4b7203ae9c7df17ea5d8ec02c9c5b5c0cad85ee8be54fbdaf  VaultZero-PAL.bin
 play
-CartridgeEF { '312': 6142 } false 31200 160 248 [ 1680, 2138 ] 231566 90
+CartridgeEF { '312': 6142 } false 31200 160 248 [ 1644, 2138 ] 231566 90
 {
   pairs: 8234,
   distant: 25161,
@@ -190,7 +189,7 @@ CartridgeEF { '312': 6142 } false 31200 160 248 [ 1680, 2138 ] 231566 90
   secondHits: 0
 }
 shortcut
-CartridgeEF { '312': 4206 } false 31200 160 248 [ 1680, 2290 ] 156184 90
+CartridgeEF { '312': 4206 } false 31200 160 248 [ 1656, 2214 ] 156184 90
 {
   pairs: 6176,
   distant: 18114,
@@ -216,11 +215,11 @@ CartridgeEF { '312': 4206 } false 31200 160 248 [ 1680, 2290 ] 156184 90
   secondHits: 0
 }
 corner
-CartridgeEF { '312': 118 } false 31200 160 248 [ 2735, 3277 ] 4840 0
+CartridgeEF { '312': 10 } false 31200 160 248 [ 2704, 3277 ] 520 0
 {
   pairs: 0,
   distant: 0,
-  recesses: 2299,
+  recesses: 247,
   shots: 0,
   rounds: 0,
   damage: 0,
@@ -230,9 +229,9 @@ CartridgeEF { '312': 118 } false 31200 160 248 [ 2735, 3277 ] 4840 0
   lost: 0,
   restart: 0,
   reverse: 0,
-  pixels: 1675200,
-  wallChecks: 193600,
-  paintChecks: 1158240,
+  pixels: 167520,
+  wallChecks: 20800,
+  paintChecks: 115824,
   twoColors: 0,
   threeColors: 0,
   shades: 2,
@@ -242,7 +241,7 @@ CartridgeEF { '312': 118 } false 31200 160 248 [ 2735, 3277 ] 4840 0
   secondHits: 0
 }
 rear
-CartridgeEF { '312': 170 } false 31200 160 248 [ 1680, 2821 ] 6787 0
+CartridgeEF { '312': 170 } false 31200 160 248 [ 1644, 2745 ] 6787 0
 {
   pairs: 133,
   distant: 618,
@@ -268,7 +267,7 @@ CartridgeEF { '312': 170 } false 31200 160 248 [ 1680, 2821 ] 6787 0
   secondHits: 0
 }
 retry
-CartridgeEF { '312': 638 } false 31200 160 248 [ 3286, 2974 ] 16830 0
+CartridgeEF { '312': 638 } false 31200 160 248 [ 3233, 2974 ] 16830 0
 {
   pairs: 5610,
   distant: 5049,
@@ -294,7 +293,7 @@ CartridgeEF { '312': 638 } false 31200 160 248 [ 3286, 2974 ] 16830 0
   secondHits: 0
 }
 stress
-CartridgeEF { '312': 4398 } false 31200 160 248 [ 1616, 2062 ] 173599 0
+CartridgeEF { '312': 4398 } false 31200 160 248 [ 1616, 2061 ] 173599 0
 {
   pairs: 2565,
   distant: 8277,
@@ -319,18 +318,12 @@ CartridgeEF { '312': 4398 } false 31200 160 248 [ 1616, 2062 ] 173599 0
   pairedCharge: 14,
   secondHits: 15
 }
-Stella 8.0_pre
   Display Format:  PAL
   Bankswitch Type: EF* (64K)
 Frames 6145 level index 4, mode 3, shield 5
 Checked 5995 gameplay frames
-Stella and 6502.ts frame comparisons
-NTSC 7043 frames after startup, 0 frames with different edges
-PAL 6143 frames after startup, 0 frames with different edges
-Stella NTSC approach, frames 211 through 303, central 68 pixels
-93 frames, 0 without a visible upper recess, minimum width 24 pixels
 NTSC corner stress seed 1079
-CartridgeEF { '262': 15998 } false 31440 160 212 [ 97, 130 ] 631197 0
+CartridgeEF { '262': 15998 } false 31440 160 212 [ 82, 130 ] 631197 0
 {
   pairs: 9362,
   distant: 30803,
@@ -356,7 +349,7 @@ CartridgeEF { '262': 15998 } false 31440 160 212 [ 97, 130 ] 631197 0
   secondHits: 49
 }
 NTSC corner stress seed 90317
-CartridgeEF { '262': 15998 } false 31440 160 212 [ 81, 54 ] 631013 0
+CartridgeEF { '262': 15998 } false 31440 160 212 [ 11, 54 ] 631013 0
 {
   pairs: 9531,
   distant: 31211,
@@ -382,7 +375,7 @@ CartridgeEF { '262': 15998 } false 31440 160 212 [ 81, 54 ] 631013 0
   secondHits: 37
 }
 NTSC corner stress seed 29077
-CartridgeEF { '262': 15998 } false 31440 160 212 [ 43, 130 ] 630718 0
+CartridgeEF { '262': 15998 } false 31440 160 212 [ 12, 54 ] 630718 0
 {
   pairs: 9841,
   distant: 31312,
