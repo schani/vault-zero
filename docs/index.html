@@ -9515,7 +9515,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>release(e.code||e.key));
 // The first finger is a direction pad centered where it lands. Resting there does nothing.
 // A tap or any further finger fires.
-const fingers=new Map(),inner=18,outer=24;
+const fingers=new Map(),inner=32,outer=40;
 function steer(id,f,e){
  const dx=e.clientX-f.x,dy=e.clientY-f.y,far=Math.hypot(dx,dy),old=f.bits;
  let bits=0;
