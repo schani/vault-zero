@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Afterglow / 6507 frame inspector</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1019;color:#eef2f8;font:15px/1.45 system-ui}
+main{max-width:1152px;margin:auto;padding:4vh 4vw}
+header,.top,nav,footer,.menu{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #2a3442;padding-bottom:18px}
+h1{font:italic 950 clamp(25px,4vw,48px)/1 system-ui;margin:0;letter-spacing:-.055em}
+b,em{color:#ff997a;font-style:normal}small,.top,button,.meta,output,code{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.06em}
+small,.top,.meta{color:#90abc5;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1.78fr 1fr;gap:24px;margin-top:22px}
+.top{margin-bottom:12px;height:32px}
+canvas{display:block;width:100%;background:#151c2c}
+#pic{aspect-ratio:16/9;image-rendering:pixelated;cursor:crosshair}
+#wrap{position:relative}
+#stripe{position:absolute;inset-block:0;width:2.5%;border-inline:1px solid #ffe398;background:#ffe39816;pointer-events:none}
+button{background:#1c2a3c;border:none;color:#edf7ff;padding:9px 14px;border-radius:5px;cursor:pointer}
+button:hover{background:#34475f}
+#go{color:#111c26;background:#87eee2;min-width:79px}
+nav{padding:20px 0;border-bottom:1px solid #2a3442}
+input{min-width:30px;flex:1;accent-color:#8eeee2}
+output{color:#8eeee2}
+p{color:#b1bfd0;max-width:77ch}
+section{min-width:0}footer{align-items:start;margin-top:20px}
+.meta{margin:10px 0}
+code{font-size:15px;display:block;color:#ffe398;margin:4px 0;word-break:break-word}
+#readout{color:#ffe398}
+details{border-top:1px solid #2a3442;padding-top:14px;margin-top:18px}
+summary{cursor:pointer}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:12px}#plan{width:min(100%,34vh);margin:auto}nav,.menu{gap:5px}button{padding:8px}footer{display:block}.top,small,output{font-size:10px}}
+</style>
+<main>
+<header><h1>AFTER<span style="color:#88eddd">GLOW</span></h1><small>Atari 2600 &nbsp; / &nbsp; 6507 frame inspector</small></header>
+<div class=grid>
+<section><div class=top>PAL · 40 columns <button id=mode>Show scanlines</button></div>
+<div id=wrap><canvas id=pic width=160 height=28 aria-label="Atari capture"></canvas><div id=stripe></div></div></section>
+<section><div class=top>Maze · 16 × 16 <span id=reads></span></div><canvas id=plan width=640 height=640 aria-label="Visited cells"></canvas></section>
+</div>
+<nav><div class=menu><button id=go>Play</button><button id=prev aria-label="Previous frame">◀</button><button id=next aria-label="Next frame">▶</button></div>
+<input id=slider type=range min=0 max=1023 value=12 aria-label="Frame"><output id=frameNum></output></nav>
+<footer><section><div class=meta id=readout></div><code id=path></code>
+<p>Pick a column in the flight view. Each hex pair gives the row and column of one cell the 6507 read, in order. Gold marks those cells. Coral marks the first wall.</p></section>
+<section><div class=meta>Column <output id=column></output></div>
+<input type=range id=choose min=0 max=39 value=12 aria-label="Ray column" style="width:180px"></section></footer>
+<details><summary>Where the data comes from</summary><p>The 6502.ts emulator recorded the PAL cartridge's pixels, camera position and map reads for 1,024 frames. Each column follows a ray across up to seven cell boundaries. A miss draws a short band of fog. The map shows the exact cells visited. Lines to their centers are guides.</p><p>The default view blends each group of six scanlines in linear light. Switch to scanlines to see the 168 original rows. Arrow keys step through frames. Space starts or stops playback.</p></details>
+</main>
+<script>
+const $=id=>document.getElementById(id), trace=__TRACE__,world=__MAP__,palette=__PALETTE__,payload="__DATA__";
+const canvas=$('pic'),ctx=canvas.getContext('2d'),g=$('plan').getContext('2d');
+const channel=palette.map(p=>[0,8,16].map(b=>p>>>b&255)),linear=channel.map(row=>row.map(x=>(x/255)**2.2));
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+let f=12,c=12,playing=false,raw=false,bytes,origin;
+function render(){
+ if(!bytes)return;
+ const step=raw?1:6,h=168/step;
+ if(canvas.height!==h)canvas.height=h;
+ const frame=ctx.createImageData(160,h),dest=frame.data;
+ for(let i=0;i<h*160;i++){
+   let a=f*26880+Math.floor(i/160)*160*step+i%160;
+   for(let k=0;k<3;k++){
+    if(raw)dest[4*i+k]=channel[bytes[a]][k];
+    else {let sum=0;for(let y=0;y<6;y++)sum+=linear[bytes[a+y*160]][k];dest[4*i+k]=255*(sum/6)**(1/2.2)}
+   }
+   dest[4*i+3]=255;
+ }
+ ctx.putImageData(frame,0,0);
+ $('slider').value=f;
+ $('frameNum').textContent=String(f+1).padStart(4,'0')+' / 1024';
+ $('choose').value=c;
+ $('column').textContent=String(c+1).padStart(2,'0')+' / 40';
+ $('stripe').style.left=(c*2.5)+'%';
+ const [px,py,angle,paths]=trace[f],path=paths[c],hit=world[path.at(-1)],x=(px+.5)*2.5,y=(py+.5)*2.5;
+ g.fillStyle='#111927';g.fillRect(0,0,640,640);
+ for(let i=0;i<256;i++){
+   g.fillStyle=world[i]?'#455570':'#1a283a';
+   g.fillRect(i%16*40+1.5,Math.floor(i/16)*40+1.5,37,37);
+ }
+ g.lineWidth=1.5;g.strokeStyle='#87eee262';
+ for(let j=0;j<40;j++){
+   const a=(angle+j-19.5)*Math.PI/128;
+   const end=paths[j].at(-1),d=Math.hypot(end%16*40+20-x,Math.floor(end/16)*40+20-y);
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+d*Math.cos(a),y+d*Math.sin(a));g.stroke();
+ }
+ for(let v of path){
+   g.fillStyle=world[v]?'#ff8769':'#ffe39885';
+   g.fillRect(v%16*40+2,Math.floor(v/16)*40+2,36,36);
+ }
+ const end=path.at(-1);
+ g.strokeStyle='#ffe398';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(end%16*40+20,Math.floor(end/16)*40+20);g.stroke();
+ g.fillStyle='#ebfffe';g.beginPath();g.arc(x,y,8,0,2*Math.PI);g.fill();
+ $('reads').textContent=paths.reduce((sum,p)=>sum+p.length,0)+' reads';
+ $('readout').textContent='Ray '+(c+1)+' · '+path.length+' of 7 steps · '+(hit?'Wall hit':'Fog limit');
+ $('path').textContent=path.map(hex).join(' → ');
+}
+function stop(){playing=false;$('go').textContent='Play'}
+function jump(n){stop();f=(n+1024)%1024;render()}
+function loop(now){if(!playing)return;const n=Math.floor((now-origin)/20)%1024;if(n!==f){f=n;render()}requestAnimationFrame(loop)}
+$('go').onclick=()=>{if(playing)return stop();playing=true;origin=performance.now()-20*f;$('go').textContent='Pause';requestAnimationFrame(loop)};
+$('prev').onclick=()=>jump(f-1);$('next').onclick=()=>jump(f+1);
+$('slider').oninput=e=>jump(+e.target.value);
+$('choose').oninput=e=>{c=+e.target.value;render()};
+$('mode').onclick=()=>{raw=!raw;$('mode').textContent=raw?'Blend scanlines':'Show scanlines';render()};
+canvas.onpointerdown=e=>{c=Math.min(39,Math.floor(e.offsetX*40/canvas.clientWidth));render()};
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();$('go').click()}if(e.key==='ArrowLeft')jump(f-1);if(e.key==='ArrowRight')jump(f+1)};
+(async()=>{const src=Uint8Array.from(atob(payload),a=>a.charCodeAt(0));bytes=new Uint8Array(await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());render()})();
+</script>
+</html>

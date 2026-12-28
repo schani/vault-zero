@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "6502.ts": "1.1.4",
+    "dasm": "6.0.1"
+  },
+  "name": "afterglow"
+}

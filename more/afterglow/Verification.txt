@@ -1,0 +1,53 @@
+{ checked: 40960, agreement: 40365, sky: 4788, maxHit: 7, errors: 0 }
+CartridgeF4 { '312': 1024 } false 31200 160 248 [ 418, 437 ] 40960
+{ checked: 40960, agreement: 40365, sky: 4788, maxHit: 7, errors: 0 }
+CartridgeF4 { '262': 1024 } false 31440 160 212 [ 508, 398 ] 40960
+{ checked: 40960, agreement: 40504, sky: 973, maxHit: 7, errors: 0 }
+CartridgeF4 { '312': 1024 } false 31200 160 248 [ 576, 733 ] 40960
+{ checked: 40960, agreement: 40504, sky: 973, maxHit: 7, errors: 0 }
+CartridgeF4 { '262': 1024 } false 31440 160 212 [ 684, 717 ] 40960
+{ checked: 40960, agreement: 40472, sky: 0, maxHit: 7, errors: 0 }
+CartridgeF4 { '312': 1024 } false 31200 160 248 [ 133, 163 ] 40960
+{ checked: 40960, agreement: 40472, sky: 0, maxHit: 7, errors: 0 }
+CartridgeF4 { '262': 1024 } false 31440 160 212 [ 241, 147 ] 40960
+out/matched-rate
+start [ 183, 220 ]
+{ reads: 148719, hitCount: 35389 }
+{
+  count: 1000,
+  vsyncs: 1000,
+  turnsPerSecond: 50,
+  rays: 40000,
+  columnsPerSecond: 2000
+}
+out/pal-rate
+start [ 55, 40 ]
+{ reads: 107268, hitCount: 38240 }
+{
+  count: 1000,
+  vsyncs: 1000,
+  turnsPerSecond: 50,
+  rays: 40000,
+  columnsPerSecond: 2000
+}
+out/ntsc-rate
+start [ 55, 40 ]
+{ reads: 128375, hitCount: 45816 }
+{
+  count: 1200,
+  vsyncs: 1200,
+  turnsPerSecond: 60,
+  rays: 48000,
+  columnsPerSecond: 2400
+}
+out/ref-rate
+start [ 2938, 3531 ]
+{
+  count: 322,
+  vsyncs: 972,
+  turnsPerSecond: 16.1,
+  rays: 10297,
+  columnsPerSecond: 514.85
+}
+5c748823108f331cdbf25e6b766fd40ac22d1915fe3fed93ab865fbf79c8747a  Afterglow-NTSC.bin
+a32a17cc82e19b54bd82e04f544429cc1047ee8d6dfee092cf0c35c8f9b3ca0c  Afterglow.bin
